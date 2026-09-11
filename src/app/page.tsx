@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { siteConfig } from "@/config/site";
 import { db } from "@/lib/firebase";
 import {
   collection,
@@ -83,14 +84,14 @@ export default function UserPage() {
 
   const translations = {
     am: {
-      brandName: "ኪዶ አበባ እና ስጦታ መሸጫ",
-      tagline: "ለልዩ ቀናትዎ የሚያምሩ አበቦች እና የስጦታ ፓኬጆች",
-      footerAbout: "ኪዶ አበባ እና ስጦታ መሸጫ - ፍቅሮን በስጦታ እና በአበባ ይግለጹ።",
+      brandName: siteConfig.name.am,
+      tagline: siteConfig.tagline.am,
+      footerAbout: siteConfig.about.am,
       collectionTitle: "የአማራጮቻችንን ይመልከቱ",
       orderButton: "አሁኑኑ ይዘዙ",
       orderSuccess: "ትዕዛዝ ተልኳል! ✅",
       footerContact: "እኛን ለማግኘት",
-      location: "ኪዶ ስጦታ ሱቅ ሐረር፣ ኢትዮጵያ",
+      location: siteConfig.locationName.am,
       footerRights: "መብቱ በህግ የተጠበቀ ነው።",
       tabs: {
         surprise: "የሰርፕራይዝ ጥቅል",
@@ -135,14 +136,14 @@ export default function UserPage() {
     },
 
     en: {
-      brandName: "Kido Flowers & Gifts Shop",
-      tagline: "Beautiful flowers and custom surprise packages for your special moments",
-      footerAbout: "Kido Gifts & Flower Shop - Express your love through gifts and flowers.",
+      brandName: siteConfig.name.en,
+      tagline: siteConfig.tagline.en,
+      footerAbout: siteConfig.about.en,
       collectionTitle: "Our Collection",
       orderButton: "Order Now",
       orderSuccess: "Order Sent! ✅",
       footerContact: "Contact Us",
-      location: "kido gift shop Harar, Ethiopia",
+      location: siteConfig.locationName.en,
       footerRights: "All rights reserved.",
       tabs: {
         surprise: "Surprise pkg",
@@ -187,14 +188,14 @@ export default function UserPage() {
     },
 
     om: {
-      brandName: "Kennaafi Abaaboowwan Kido",
-      tagline: "Abaaboowwan miidhagoo fi qophii kennaa addaa guyyoota keessaniif",
-      footerAbout: "Suuqii Kennaa fi Abaabsaa Kido - Jaalala keessan kennaadhaan ibsaa.",
+      brandName: siteConfig.name.om,
+      tagline: siteConfig.tagline.om,
+      footerAbout: siteConfig.about.om,
       collectionTitle: "Walitti Qabama Keenya",
       orderButton: "Ajajaa",
       orderSuccess: "Ajajni Ergame! ✅",
       footerContact: "Nu Quunnamaa",
-      location: "kido gift shop Harar, Itoophiyaa",
+      location: siteConfig.locationName.om,
       footerRights: "Mirgi hunduu eegamaadha.",
       tabs: {
         surprise: "surprisee",
@@ -409,7 +410,6 @@ export default function UserPage() {
   const handleOrder = (p: Product, index: number) => {
     setLoadingId(p.id);
 
-    // ===== RECORD ORDER CLICK ANALYTICS =====
     const analyticsRef = doc(db, "analytics", "overview");
     setDoc(
       analyticsRef,
@@ -421,34 +421,18 @@ export default function UserPage() {
     ).catch((err) => console.error("Error updating order metrics:", err));
 
     const titlePrefix = p.type === "flower" ? "FLW" : "PKG";
+    const temp = tempSubs.find((x) => x.id === p.subCategory);
+    const categoryName = temp?.name?.[lang] || p.subCategory;
+    const packageName = `${titlePrefix} ${index + 1} (${categoryName.toUpperCase()} - ${Number(
+      p.price
+    ).toLocaleString()} ETB)`;
 
-    const temp = tempSubs.find(
-      x => x.id === p.subCategory
-    );
+    const telegramUsername = siteConfig.telegramUsername;
 
-    const categoryName =
-      temp?.name?.[lang] || p.subCategory;
-
-    const packageName =
-      `${titlePrefix} ${index + 1} (${categoryName.toUpperCase()} - ${Number(
-        p.price
-      ).toLocaleString()} ETB)`;
-
-    const telegramUsername = "kido1222";
-
-    const phrases =
-      translations[lang].orderPhrases as Record<string, string>;
-
-    const phrase =
-      phrases[p.type] || phrases.default;
-
-    const desc =
-      p.description[lang] ||
-      p.description.am ||
-      p.description.en;
-
-    const message =
-      `ሰላም @${telegramUsername}፣\n\n${phrase}\n\n*${packageName}*\n${desc}\n\n${translations[lang].callToAction}`;
+    const phrases = translations[lang].orderPhrases as Record<string, string>;
+    const phrase = phrases[p.type] || phrases.default;
+    const desc = p.description[lang] || p.description.am || p.description.en;
+    const message = `ሰላም @${telegramUsername}፣\n\n${phrase}\n\n*${packageName}*\n${desc}\n\n${translations[lang].callToAction}`;
 
     window.open(
       `https://t.me/${telegramUsername}?text=${encodeURIComponent(message)}`,
@@ -477,29 +461,21 @@ export default function UserPage() {
       )}
 
       <header className="bg-[var(--brand-light)] border-b border-gray-200 shadow-sm sticky top-0 z-40">
-
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-10 h-20 flex items-center justify-between">
-
           <div className="flex items-center gap-2 sm:gap-3">
-
             <img
-              src="https://res.cloudinary.com/dmp2grjb1/image/upload/v1787681880/kido_logo_f2vkmh.png"
-              alt="KIDO Logo"
+              src={siteConfig.logoUrl}
+              alt={siteConfig.name.en}
               className="h-14 sm:h-16 md:h-[70px] w-auto object-contain"
             />
-
             <div className="flex flex-col justify-center leading-none">
-
               <span className="text-xl sm:text-2xl md:text-3xl font-black tracking-wide text-[var(--brand-green)]">
-                KIDO
+                {siteConfig.name.en.split(" ")[0]}
               </span>
-
-              <span className="text-[8px] sm:text-[10px] md:text-xs font-semibold tracking-[0.15em] text-gray-500 mt-1">
-                FLOWERS & GIFTS SHOP
+              <span className="text-[8px] sm:text-[10px] md:text-xs font-semibold tracking-[0.15em] text-gray-500 mt-1 uppercase">
+                {siteConfig.name.en.split(" ").slice(1).join(" ")}
               </span>
-
             </div>
-
           </div>
 
           <div className="flex gap-1.5 bg-gray-100 p-1 rounded-full border">
@@ -718,19 +694,19 @@ export default function UserPage() {
               {translations[lang].footerAbout}
             </p>
 
-            {/* Social Icons with SVG */}
+           {/* Social Icons */}
             <div className="flex justify-center md:justify-start gap-4">
-              <a href="https://tiktok.com/@kido.surprise.delivery" target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
+              <a href={siteConfig.tiktokUrl} target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
                 </svg>
               </a>
-              <a href="https://instagram.com/kido122227" target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
+              <a href={siteConfig.instagramUrl} target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                   <path fillRule="evenodd" clipRule="evenodd" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
                 </svg>
               </a>
-              <a href="https://t.me/kidodelivery" target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
+              <a href={siteConfig.telegramChannel} target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                   <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.223-.548.223l.188-2.85 5.18-4.686c.223-.195-.054-.285-.346-.096l-6.405 4.026-2.76-.86c-.6-.188-.615-.6.128-.89l10.816-4.167c.5-.188.943.116.807.905z"/>
                 </svg>
@@ -743,10 +719,10 @@ export default function UserPage() {
                 <svg className="w-4 h-4 text-[var(--brand-gold)]" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
                 </svg>
-                {translations[lang].footerContact}: <a href="tel:+251951161632" className="hover:text-white underline">+251 951 161 632</a>
+                {translations[lang].footerContact}: <a href={`tel:${siteConfig.phoneRaw}`} className="hover:text-white underline">{siteConfig.phoneDisplay}</a>
               </p>
               <a 
-                href="https://www.google.com/maps/search/?api=1&query=Kido+gift+shop+harar" 
+                href={`https://www.google.com/maps/search/?api=1&query=${siteConfig.mapSearchQuery}`}
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="flex items-center justify-center md:justify-start gap-2 hover:text-[var(--brand-gold)] transition-colors"
@@ -757,7 +733,6 @@ export default function UserPage() {
                 {translations[lang].location}
               </a>
             </div>
-
           </div>
 
           <div className="text-center md:text-right text-xs text-gray-400">

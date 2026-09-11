@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { siteConfig } from "@/config/site";
 import { db, auth } from "@/lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
@@ -619,7 +620,7 @@ export default function AdminDashboard() {
             </span>
 
             <span className="text-[10px] md:text-xs text-gray-500 font-medium hidden sm:block">
-              Kido Gifts & Flower Shop Management
+              {siteConfig.name.en} Management
             </span>
           </div>
 
@@ -1399,7 +1400,7 @@ export default function AdminDashboard() {
                 : product.images.length < 3) && (
 
                 <CldUploadWidget
-                  uploadPreset="kido_uploads"
+                  uploadPreset={siteConfig.uploadPreset}
                   onSuccess={(res: any) => {
                     setProduct((prev) => ({
                       ...prev,
@@ -1572,8 +1573,8 @@ export default function AdminDashboard() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
 
           <div>
-            <h3 className="text-base font-bold text-[var(--brand-gold)]">
-              Kido Admin Panel
+           <h3 className="text-base font-bold text-[var(--brand-gold)]">
+              {siteConfig.name.en.split(" ")[0]} Admin Panel
             </h3>
 
             <p className="text-xs text-gray-400">
@@ -1607,7 +1608,7 @@ export default function AdminDashboard() {
             </p>
 
             <a 
-              href="https://www.google.com/maps/search/?api=1&query=Kido+gift+shop+harar" 
+              href={`https://www.google.com/maps/search/?api=1&query=${siteConfig.mapSearchQuery}`}
               target="_blank" 
               rel="noopener noreferrer" 
               className="flex items-center gap-1.5 mt-1 hover:text-[var(--brand-gold)] transition-colors"
@@ -1615,11 +1616,11 @@ export default function AdminDashboard() {
               <svg className="w-3.5 h-3.5 text-[var(--brand-gold)]" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
               </svg>
-              Harar, Ethiopia
+              {siteConfig.locationName.en}
             </a>
 
             <p className="text-gray-500 mt-2">
-              © {new Date().getFullYear()} Kido Gifts & Flowers. All rights reserved.
+              © {new Date().getFullYear()} {siteConfig.name.en}. All rights reserved.
             </p>
 
           </div>
