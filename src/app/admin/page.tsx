@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { db, auth } from "@/lib/firebase"; // Added auth
-import { onAuthStateChanged, signOut } from "firebase/auth"; // Added Firebase Auth functions
-import { useRouter } from "next/navigation"; // Added router for redirects
+import { db, auth } from "@/lib/firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 import {
   collection,
   getDocs,
@@ -18,7 +18,7 @@ import {
   setDoc
 } from "firebase/firestore";
 import { CldUploadWidget } from "next-cloudinary";
-import { Pencil, Trash2, Eye, EyeOff, Settings } from "lucide-react";
+import { Pencil, Trash2, Eye, EyeOff, Settings, Users, ShoppingCart, TrendingUp } from "lucide-react";
 
 interface Product {
   id: string;
@@ -52,6 +52,9 @@ export default function AdminDashboard() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // ===== PRIVATE ANALYTICS STATE =====
+  const [analytics, setAnalytics] = useState({ totalPageViews: 0, totalOrdersClicked: 0 });
+
   // Temporary Subcategory Configuration State
   const [tempSubCategories, setTempSubCategories] = useState<TempSubCategory[]>([]);
   const [showConfigModal, setShowConfigModal] = useState(false);
@@ -76,6 +79,26 @@ export default function AdminDashboard() {
     });
     return () => unsubscribe();
   }, [router]);
+
+  // ===== REAL-TIME PRIVATE ANALYTICS LISTENER =====
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const unsubscribe = onSnapshot(
+      doc(db, "analytics", "overview"),
+      (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.data();
+          setAnalytics({
+            totalPageViews: data.totalPageViews || 0,
+            totalOrdersClicked: data.totalOrdersClicked || 0
+          });
+        }
+      },
+      (err) => console.error("Error fetching analytics:", err)
+    );
+
+    return () => unsubscribe();
+  }, [isAuthenticated]);
 
   // Sync cache immediately on client mount
   useEffect(() => {
@@ -111,7 +134,7 @@ export default function AdminDashboard() {
 
   // Listen to temporary subcategories in real time
   useEffect(() => {
-    if (!isAuthenticated) return; // Wait until authenticated
+    if (!isAuthenticated) return;
     const q = query(collection(db, "temporarySubCategories"));
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -159,7 +182,6 @@ export default function AdminDashboard() {
         setEventAnimation(data.animation !== false);
         setEventParticles(data.particles === true);
 
-        // Keep local cache synced with Firebase
         if (typeof window !== "undefined") {
           localStorage.setItem("kido_theme_name", data.event || "none");
           localStorage.setItem("kido_theme_enabled", data.enabled === true ? "true" : "false");
@@ -326,14 +348,11 @@ export default function AdminDashboard() {
         createdAt: serverTimestamp()
       });
 
-      const destinationTab = targetTabType;
-      const destinationSub = copyTargetSub;
-
       setCopyingProduct(null);
       setCopyTargetSub("");
 
-      setActiveTab(destinationTab);
-      setActiveSub(destinationSub);
+      setActiveTab(targetTabType);
+      setActiveSub(copyTargetSub);
       fetchProducts();
     } catch (error) {
       console.error("Error duplicating package:", error);
@@ -512,7 +531,6 @@ export default function AdminDashboard() {
         (docSnap.data().imageUrl ? [docSnap.data().imageUrl] : [])
     } as Product));
 
-    // Remove duplicate products by Firestore document ID safely
     data = Array.from(
       new Map(data.map((item) => [item.id, item])).values()
     );
@@ -561,7 +579,6 @@ export default function AdminDashboard() {
     setIsAdding(true);
   };
 
-  // Prevent rendering the dashboard interface until auth check clears
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--brand-bg)]">
@@ -569,6 +586,11 @@ export default function AdminDashboard() {
       </div>
     );
   }
+
+  // Conversion rate calculation
+  const conversionRate = analytics.totalPageViews > 0 
+    ? ((analytics.totalOrdersClicked / analytics.totalPageViews) * 100).toFixed(1)
+    : "0.0";
 
   return (
     <div
@@ -581,14 +603,13 @@ export default function AdminDashboard() {
     >
       {eventEnabled && eventParticles && (
         <div className="event-particles">
-          {/* This loop creates 15 falling emojis */}
           {[...Array(15)].map((_, i) => (
             <span key={i}></span>
           ))}
         </div>
       )}
 
-      {/* ===== CLASSIC HEADER ===== */}
+      {/* ===== HEADER ===== */}
       <header className="bg-[var(--brand-light)] border-b border-gray-200 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-10 h-16 md:h-20 flex items-center justify-between">
 
@@ -648,7 +669,6 @@ export default function AdminDashboard() {
               </button>
             )}
 
-            {/* Logout Button */}
             <button
               onClick={() => signOut(auth)}
               className="px-4 py-2 bg-red-50 text-red-600 text-xs md:text-sm font-bold rounded-full hover:bg-red-100 transition-all ml-1 md:ml-2"
@@ -1095,6 +1115,41 @@ export default function AdminDashboard() {
 
       {/* ===== MAIN CONTENT AREA ===== */}
       <main className="flex-grow p-4 md:p-6 lg:p-10 max-w-7xl mx-auto w-full">
+
+        {/* ===== PRIVATE ADMIN ANALYTICS CARDS ===== */}
+        {!isAdding && (
+          <div className="grid grid-cols-3 gap-3 md:gap-6 mb-8">
+            <div className="bg-white border border-gray-200/80 rounded-2xl md:rounded-3xl p-3.5 md:p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between text-gray-400 mb-1">
+                <span className="text-[10px] md:text-xs font-bold uppercase tracking-wider">Store Visits</span>
+                <Users size={16} className="text-[var(--brand-green)]" />
+              </div>
+              <span className="text-xl md:text-3xl font-black text-gray-900">
+                {analytics.totalPageViews.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="bg-white border border-gray-200/80 rounded-2xl md:rounded-3xl p-3.5 md:p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between text-gray-400 mb-1">
+                <span className="text-[10px] md:text-xs font-bold uppercase tracking-wider">Orders Initiated</span>
+                <ShoppingCart size={16} className="text-[var(--event-primary)]" />
+              </div>
+              <span className="text-xl md:text-3xl font-black text-[var(--event-primary)]">
+                {analytics.totalOrdersClicked.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="bg-white border border-gray-200/80 rounded-2xl md:rounded-3xl p-3.5 md:p-5 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between text-gray-400 mb-1">
+                <span className="text-[10px] md:text-xs font-bold uppercase tracking-wider">Conversion</span>
+                <TrendingUp size={16} className="text-emerald-500" />
+              </div>
+              <span className="text-xl md:text-3xl font-black text-emerald-600">
+                {conversionRate}%
+              </span>
+            </div>
+          </div>
+        )}
 
         <div className="text-center mb-6">
           <h1 className="text-2xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-green)]">

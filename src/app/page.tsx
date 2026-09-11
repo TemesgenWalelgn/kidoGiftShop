@@ -7,7 +7,9 @@ import {
   query,
   where,
   onSnapshot,
-  doc
+  doc,
+  setDoc,
+  increment
 } from "firebase/firestore";
 
 interface Product {
@@ -34,10 +36,10 @@ export default function UserPage() {
   const [lang, setLang] = useState<"am" | "en" | "om">("am");
   const [activeTab, setActiveTab] = useState("surprise");
   const [activeSub, setActiveSub] = useState("all");
-  
+
   // Track if the user manually clicked a subcategory
   const [userManuallySelected, setUserManuallySelected] = useState(false);
-  
+
   const [products, setProducts] = useState<Product[]>([]);
   const [tempSubs, setTempSubs] = useState<TempSubCategory[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -49,6 +51,23 @@ export default function UserPage() {
   const [eventEnabled, setEventEnabled] = useState(false);
   const [eventAnimation, setEventAnimation] = useState(true);
   const [eventParticles, setEventParticles] = useState(false);
+
+  // ===== TRACK USER PAGE VIEW (1 Count Per Browser Session) =====
+  useEffect(() => {
+    const hasVisitedSession = sessionStorage.getItem("kido_visited_session");
+    if (!hasVisitedSession) {
+      const analyticsRef = doc(db, "analytics", "overview");
+      setDoc(
+        analyticsRef,
+        {
+          totalPageViews: increment(1)
+        },
+        { merge: true }
+      ).catch((err) => console.error("Error recording page view:", err));
+
+      sessionStorage.setItem("kido_visited_session", "true");
+    }
+  }, []);
 
   // Sync cache immediately on client mount
   useEffect(() => {
@@ -349,7 +368,6 @@ export default function UserPage() {
     if (!userManuallySelected) {
       const orderedSubs = getSubCategoriesForTab(activeTab);
       if (orderedSubs.length > 0) {
-        // If "all" is the first item, skip it and select the next subcategory as the default
         if (orderedSubs[0] === "all" && orderedSubs.length > 1) {
           setActiveSub(orderedSubs[1]);
         } else {
@@ -390,6 +408,17 @@ export default function UserPage() {
 
   const handleOrder = (p: Product, index: number) => {
     setLoadingId(p.id);
+
+    // ===== RECORD ORDER CLICK ANALYTICS =====
+    const analyticsRef = doc(db, "analytics", "overview");
+    setDoc(
+      analyticsRef,
+      {
+        totalOrdersClicked: increment(1),
+        [`packageClicks.${p.id}`]: increment(1)
+      },
+      { merge: true }
+    ).catch((err) => console.error("Error updating order metrics:", err));
 
     const titlePrefix = p.type === "flower" ? "FLW" : "PKG";
 
@@ -441,7 +470,6 @@ export default function UserPage() {
 
       {eventEnabled && eventParticles && (
         <div className="event-particles">
-          {/* This loop creates 15 falling emojis */}
           {[...Array(15)].map((_, i) => (
             <span key={i}></span>
           ))}
@@ -584,7 +612,7 @@ export default function UserPage() {
           </div>
         </div>
 
-        {/* 2 columns on mobile, 3 laptop, 4 desktop */}
+        {/* Product Grid */}
         {isDataLoading ? (
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -627,7 +655,7 @@ export default function UserPage() {
                       alt={`${title} ${index + 1}`}
                     />
                     
-                    {/* Floating Label (PKG / FLW) overlay exactly like Admin page */}
+                    {/* Floating Label (PKG / FLW) */}
                     <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-md z-10">
                       <span className="text-[10px] sm:text-xs text-white font-bold uppercase tracking-wider">
                         {title} {index + 1}
@@ -637,7 +665,7 @@ export default function UserPage() {
 
                   <div className="flex flex-col flex-1 pt-3 px-1">
                     <div>
-                      {/* Price moved to the left and made prominent */}
+                      {/* Price */}
                       <div className="mb-1.5">
                         <span className="text-base sm:text-lg md:text-xl font-black text-[var(--event-primary)] block">
                           {Number(p.price).toLocaleString()} ETB
@@ -690,7 +718,7 @@ export default function UserPage() {
               {translations[lang].footerAbout}
             </p>
 
-            {/* Social Icons Updated to SVG */}
+            {/* Social Icons with SVG */}
             <div className="flex justify-center md:justify-start gap-4">
               <a href="https://tiktok.com/@kido.surprise.delivery" target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -709,7 +737,7 @@ export default function UserPage() {
               </a>
             </div>
 
-            {/* Contact & Location (Updated Map Link) */}
+            {/* Contact & Location Links */}
             <div className="text-xs md:text-sm text-gray-300 mt-5 space-y-2">
               <p className="flex items-center justify-center md:justify-start gap-2">
                 <svg className="w-4 h-4 text-[var(--brand-gold)]" fill="currentColor" viewBox="0 0 24 24">
@@ -743,7 +771,7 @@ export default function UserPage() {
 
       </footer>
 
-      {/* NEW PROFESSIONAL GALLERY POP-UP */}
+      {/* PROFESSIONAL GALLERY POP-UP */}
       {selectedProduct && (
 
         <div
@@ -776,7 +804,7 @@ export default function UserPage() {
   );
 }
 
-// REDESIGNED GALLERY VIEW COMPONENT
+// PROFESSIONAL GALLERY VIEW COMPONENT
 function GalleryView({ 
   product, 
   lang, 
@@ -805,7 +833,7 @@ function GalleryView({
 
   return (
     <>
-      {/* Absolute Close Button inside the card */}
+      {/* Close Button */}
       <button
         onClick={onClose}
         className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full font-bold transition-colors z-10"
@@ -816,7 +844,7 @@ function GalleryView({
       {/* LEFT SIDE: Image Gallery */}
       <div className="w-full md:w-1/2 flex flex-col bg-gray-50 border-b md:border-b-0 md:border-r border-gray-100">
         
-        {/* Main Image Space */}
+        {/* Main Image */}
         <div className="w-full h-[40vh] md:h-[60vh] relative flex items-center justify-center p-4 md:p-8">
           <img
             src={main}
@@ -825,7 +853,7 @@ function GalleryView({
           />
         </div>
 
-        {/* Thumbnail Selector (Only shows if > 1 image) */}
+        {/* Thumbnails (Shows only if multiple images exist) */}
         {product.images.length > 1 && (
           <div className="flex gap-3 justify-center overflow-x-auto p-4 bg-white/50 backdrop-blur-sm border-t border-gray-100">
             {product.images.map((img, i) => (
@@ -846,7 +874,7 @@ function GalleryView({
 
       </div>
 
-      {/* RIGHT SIDE: Text & Order Button */}
+      {/* RIGHT SIDE: Details & Order Button */}
       <div className="w-full md:w-1/2 flex flex-col p-6 md:p-8 lg:p-10 max-h-[50vh] md:max-h-none overflow-y-auto">
         
         <div className="mb-6 pr-8">
@@ -865,7 +893,7 @@ function GalleryView({
           </p>
         </div>
 
-        {/* Action Area locked to bottom */}
+        {/* Order Action Button */}
         <div className="mt-auto pt-6 border-t border-gray-100">
           <button
             onClick={onOrder}
