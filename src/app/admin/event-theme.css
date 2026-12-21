@@ -1,0 +1,91 @@
+
+/* =========================================================
+   KIDO ADMIN — EVENT THEME
+   Admin-only seasonal presentation and effects.
+
+   Shared seasonal palettes, keyframes and particle
+   definitions remain in app/globals.css.
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. EVENT COLOR VARIABLES
+   --------------------------------------------------------- */
+
+.admin-page {
+    --admin-event-primary: var(--event-primary);
+    --admin-event-secondary: var(--event-secondary);
+    --admin-event-accent: var(--event-accent);
+    --admin-event-glow: var(--event-glow);
+}
+
+
+/* ---------------------------------------------------------
+   2. EVENT-THEMED BUTTONS
+   --------------------------------------------------------- */
+
+.admin-page .admin-primary-button,
+.admin-page .admin-settings-action {
+    background: var(--admin-event-primary);
+    border-color: var(--admin-event-primary);
+}
+
+
+/* ---------------------------------------------------------
+   3. EVENT-THEMED NAVIGATION
+   --------------------------------------------------------- */
+
+.admin-page .admin-navigation-link:hover,
+.admin-page .admin-settings-row-button:hover {
+    border-color: var(--admin-event-primary);
+}
+
+
+/* ---------------------------------------------------------
+   4. EVENT-THEMED PRODUCT CARDS
+   --------------------------------------------------------- */
+
+.admin-page .admin-product-card {
+    transition:
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
+}
+
+.admin-page .admin-product-card:hover {
+    border-color: var(--admin-event-primary);
+    box-shadow: 0 12px 30px var(--admin-event-glow);
+}
+
+
+/* ---------------------------------------------------------
+   5. OPTIONAL EVENT ANIMATION
+   Controlled by the dashboard eventAnimation setting.
+   --------------------------------------------------------- */
+
+.admin-page .theme-animate {
+    animation: themeFloat 5s ease-in-out infinite;
+    transition:
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
+}
+
+.admin-page .theme-animate:hover {
+    animation-play-state: paused;
+}
+
+
+/* ---------------------------------------------------------
+   6. REDUCED MOTION ACCESSIBILITY
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-page .theme-animate,
+    .admin-page .event-particles,
+    .admin-page .event-particles *,
+    .admin-page .admin-product-card {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -1,0 +1,970 @@
+
+/* =========================================================
+   KIDO ADMIN — STOREFRONT-MATCHED INTERFACE
+   Scoped to .admin-page so the customer storefront is unchanged.
+   ========================================================= */
+
+.admin-page {
+  --brand-light: var(--surface-card);
+  --text-dark: var(--text-primary);
+  --brand-green: var(--event-primary);
+  --brand-gold: var(--event-primary);
+  --admin-primary: var(--event-primary);
+  --admin-primary-soft: color-mix(in srgb, var(--event-primary) 11%, transparent);
+  --admin-secondary: var(--event-secondary);
+  --admin-accent: var(--event-accent);
+  --border-gold: color-mix(in srgb, var(--event-primary) 28%, transparent);
+  --text-on-gold: #FFFFFF;
+  --soft-green: color-mix(in srgb, var(--event-primary) 10%, transparent);
+  color: var(--text-primary);
+}
+
+.admin-page .admin-header {
+  background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+  border-color: var(--border-subtle);
+  box-shadow: 0 5px 24px rgba(35, 29, 18, .045);
+  backdrop-filter: blur(18px);
+}
+
+.dark.admin-page .admin-header {
+  box-shadow: 0 5px 24px rgba(0,0,0,.18);
+}
+
+.admin-header-actions {
+  flex-wrap: nowrap;
+}
+
+.admin-header-action,
+.admin-primary-button,
+.admin-logout-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: all .2s ease;
+}
+
+.admin-header-action:hover {
+  border-color: var(--border-gold);
+  color: var(--brand-gold);
+  background: var(--surface-card);
+  transform: translateY(-1px);
+}
+
+.admin-primary-button {
+  border-color: var(--brand-gold);
+  background: var(--brand-gold);
+  color: var(--text-on-gold);
+  box-shadow: 0 5px 14px var(--event-glow);
+}
+
+.admin-primary-button:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--event-glow);
+}
+
+.admin-logout-button {
+  margin-left: 2px;
+  border-color: rgba(190, 75, 75, .22);
+  background: rgba(190, 75, 75, .07);
+  color: #bd5555;
+}
+
+.admin-logout-button:hover {
+  border-color: rgba(190, 75, 75, .45);
+  background: rgba(190, 75, 75, .13);
+}
+
+.admin-page .admin-main {
+  min-height: 60vh;
+}
+
+.admin-page .admin-stats-grid {
+  max-width: 900px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.admin-page .admin-stat-card {
+  min-height: 104px;
+  border-color: var(--border-subtle) !important;
+  border-radius: 19px;
+  background: var(--surface-card) !important;
+  box-shadow: 0 4px 16px rgba(45,35,18,.035);
+}
+
+.dark.admin-page .admin-stat-card {
+  box-shadow: 0 5px 20px rgba(0,0,0,.13);
+}
+
+.admin-page .admin-stat-card > div:first-child {
+  color: var(--text-muted) !important;
+}
+
+.admin-page .admin-stat-card > span {
+  color: var(--text-primary) !important;
+}
+
+.admin-page .admin-stat-card svg {
+  color: var(--brand-gold) !important;
+}
+
+.admin-page .admin-page-heading .eyebrow-label,
+.dark.admin-page .admin-page-heading .eyebrow-label {
+  color: var(--event-primary);
+}
+
+.admin-page .admin-tabs {
+  scrollbar-width: none;
+}
+
+.admin-page .admin-tabs::-webkit-scrollbar,
+.admin-page .admin-subcategory-toolbar > div::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-page .admin-tab-pill {
+  flex: 0 0 auto;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  padding: 10px 22px;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 800;
+  transition: all .22s ease;
+}
+
+.admin-page .admin-tab-pill:hover {
+  border-color: var(--brand-gold);
+  color: var(--brand-gold);
+  transform: translateY(-1px);
+}
+
+.admin-page .admin-tab-pill.is-active {
+  border-color: var(--brand-gold);
+  background: var(--brand-gold);
+  color: var(--text-on-gold);
+  box-shadow: 0 5px 14px var(--event-glow);
+}
+
+.admin-page .admin-subcategory-pill {
+  flex: 0 0 auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: all .2s ease;
+}
+
+.admin-page .admin-subcategory-pill:hover {
+  border-color: var(--brand-gold);
+  color: var(--brand-gold);
+}
+
+.admin-page .admin-subcategory-pill.is-active {
+  border-color: var(--brand-gold);
+  background: var(--brand-gold);
+  color: var(--text-on-gold);
+  box-shadow: 0 4px 12px var(--event-glow);
+}
+
+.admin-page .admin-subcategory-pill.is-temporary:not(.is-active) {
+  border-color: var(--border-gold);
+  background: color-mix(in srgb, var(--brand-gold) 10%, var(--surface-card));
+  color: var(--event-primary);
+}
+
+.dark.admin-page .admin-subcategory-pill.is-temporary:not(.is-active) {
+  color: var(--event-primary);
+}
+
+.admin-page .admin-sort-control {
+  min-height: 38px;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 11px;
+  background: var(--surface-card) !important;
+  color: var(--text-primary) !important;
+}
+
+.admin-page .admin-form {
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 22px;
+  background: var(--surface-card) !important;
+  box-shadow: 0 12px 34px rgba(45,35,18,.07);
+}
+
+.admin-page input:not([type="checkbox"]):not([type="radio"]),
+.admin-page textarea,
+.admin-page select {
+  border-color: var(--border-subtle) !important;
+  background-color: var(--surface-card) !important;
+  color: var(--text-primary) !important;
+}
+
+.admin-page input::placeholder,
+.admin-page textarea::placeholder {
+  color: var(--text-muted) !important;
+}
+
+.admin-page input:focus,
+.admin-page textarea:focus,
+.admin-page select:focus {
+  border-color: var(--brand-gold) !important;
+  box-shadow: 0 0 0 3px var(--event-glow);
+  outline: none;
+}
+
+.admin-page option {
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.admin-page label {
+  color: var(--text-secondary);
+}
+
+.admin-page .admin-product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 19px;
+  background: var(--surface-card) !important;
+  padding: 9px;
+  box-shadow: 0 4px 16px rgba(45,35,18,.035);
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+
+.admin-page .admin-product-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-gold) !important;
+  box-shadow: 0 14px 34px rgba(55,43,22,.09), 0 0 0 1px var(--event-glow);
+}
+
+.dark.admin-page .admin-product-card {
+  box-shadow: 0 5px 20px rgba(0,0,0,.13);
+}
+
+.admin-page .admin-product-card > div:first-child {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-secondary);
+}
+
+.admin-page .admin-product-card > div:first-child img {
+  transition: transform .5s ease;
+}
+
+.admin-page .admin-product-card:hover > div:first-child img {
+  transform: scale(1.035);
+}
+
+.admin-page .admin-product-card > div:last-child {
+  width: 100%;
+  min-height: 132px;
+  padding: 13px 5px 3px;
+}
+
+.admin-page .admin-product-card > div:last-child > div:last-child {
+  border-color: var(--border-subtle) !important;
+}
+
+.admin-page .admin-product-card p {
+  color: var(--text-secondary);
+}
+
+.admin-page .admin-product-card p.text-lg,
+.admin-page .admin-product-card p.text-xl {
+  color: var(--event-primary) !important;
+}
+
+.admin-page .admin-product-card button[title="Toggle Visibility"] {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+.admin-page .admin-product-card button[title="Edit Product"] {
+  border: 1px solid var(--border-gold);
+  background: color-mix(in srgb, var(--brand-gold) 10%, var(--surface-card));
+  color: var(--event-primary);
+}
+
+.admin-page .admin-product-card button[title="Duplicate Product"] {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+.admin-page .admin-product-card button[title="Delete Product"] {
+  border: 1px solid rgba(190,75,75,.18);
+  background: rgba(190,75,75,.07);
+  color: #bd5555;
+}
+
+/* Modal surfaces */
+.admin-page .fixed.inset-0 > div {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card) !important;
+  color: var(--text-primary);
+  box-shadow: 0 24px 80px rgba(0,0,0,.22);
+}
+
+.admin-page .fixed.inset-0 > div .bg-gray-50,
+.admin-page .fixed.inset-0 > div .bg-gray-50\/50,
+.admin-page .fixed.inset-0 > div .bg-gray-100 {
+  background: var(--surface-secondary) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.admin-page .fixed.inset-0 > div .text-gray-900,
+.admin-page .fixed.inset-0 > div .text-gray-800,
+.admin-page .fixed.inset-0 > div .text-gray-700 {
+  color: var(--text-primary) !important;
+}
+
+.admin-page .fixed.inset-0 > div .text-gray-600,
+.admin-page .fixed.inset-0 > div .text-gray-500,
+.admin-page .fixed.inset-0 > div .text-gray-400 {
+  color: var(--text-secondary) !important;
+}
+
+/* Translate legacy admin utility colors into storefront palette */
+.admin-page .bg-white {
+  background-color: var(--surface-card) !important;
+}
+
+.admin-page .bg-gray-50,
+.admin-page .bg-gray-50\/50,
+.admin-page .bg-gray-100 {
+  background-color: var(--surface-secondary) !important;
+}
+
+.admin-page .bg-gray-200 {
+  background-color: var(--surface-hover) !important;
+}
+
+.admin-page .text-gray-900,
+.admin-page .text-gray-800,
+.admin-page .text-gray-700 {
+  color: var(--text-primary) !important;
+}
+
+.admin-page .text-gray-600,
+.admin-page .text-gray-500,
+.admin-page .text-gray-400 {
+  color: var(--text-secondary) !important;
+}
+
+.admin-page .border-gray-100,
+.admin-page .border-gray-200,
+.admin-page .border-gray-200\/80 {
+  border-color: var(--border-subtle) !important;
+}
+
+.admin-page .hover\:bg-gray-100:hover,
+.admin-page .hover\:bg-gray-200:hover,
+.admin-page .hover\:bg-gray-300:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+.admin-page .bg-\[var\(--brand-green\)\] {
+  background-color: var(--brand-gold) !important;
+}
+
+.admin-page .text-\[var\(--brand-green\)\] {
+  color: var(--brand-gold) !important;
+}
+
+.admin-page .border-\[var\(--brand-green\)\] {
+  border-color: var(--brand-gold) !important;
+}
+
+/* Footer */
+.admin-page .admin-footer {
+  background: var(--surface-card) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-secondary) !important;
+}
+
+.admin-page .admin-footer p,
+.admin-page .admin-footer span {
+  color: var(--text-secondary);
+}
+
+.admin-page .admin-footer h3,
+.admin-page .admin-footer a {
+  color: var(--brand-gold);
+}
+
+/* Accessibility */
+.admin-page button:focus-visible,
+.admin-page a:focus-visible,
+.admin-page input:focus-visible,
+.admin-page select:focus-visible,
+.admin-page textarea:focus-visible {
+  outline: 2px solid var(--event-primary);
+  outline-offset: 3px;
+}
+
+/* Admin navigation */
+.admin-page .admin-navigation {
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--surface-card) 88%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.admin-page .admin-navigation-inner {
+  scrollbar-width: none;
+}
+
+.admin-page .admin-navigation-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-page .admin-navigation-link {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: border-color .2s ease, background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.admin-page .admin-navigation-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-gold);
+  background: color-mix(in srgb, var(--brand-gold) 9%, var(--surface-card));
+  color: var(--event-primary);
+  box-shadow: 0 4px 12px var(--event-glow);
+}
+
+.dark.admin-page .admin-navigation-link:hover {
+  color: var(--event-primary);
+}
+
+.admin-page #admin-overview,
+.admin-page #admin-inventory {
+  scroll-margin-top: 24px;
+}
+
+/* Dashboard layout refinements */
+.admin-page .admin-stats-grid {
+  max-width: none;
+}
+
+.admin-page .admin-stat-card {
+  min-height: 142px;
+}
+
+.admin-page .admin-product-card {
+  padding: 0 !important;
+  border-radius: 22px;
+}
+
+.admin-page .admin-product-card > div:first-child {
+  aspect-ratio: 4 / 4.2;
+  border-radius: 0;
+}
+
+.admin-page .admin-product-card > div:last-child {
+  min-height: 0;
+  padding: 13px 12px 12px;
+}
+
+.admin-page .admin-product-card > div:last-child > div:last-child {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.admin-page .admin-product-card button[title="Toggle visibility"],
+.admin-page .admin-product-card button[title="Edit package"],
+.admin-page .admin-product-card button[title="Duplicate package"] {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+}
+
+.admin-page .admin-product-card button[title="Toggle visibility"]:hover,
+.admin-page .admin-product-card button[title="Edit package"]:hover,
+.admin-page .admin-product-card button[title="Duplicate package"]:hover {
+  border-color: var(--border-gold);
+  color: var(--brand-gold);
+}
+
+.admin-page .admin-product-card button[title="Delete package"] {
+  border: 1px solid rgba(190,75,75,.18);
+  background: rgba(190,75,75,.07);
+  color: #bd5555;
+}
+
+.admin-page .admin-subcategory-toolbar {
+  box-shadow: 0 4px 16px rgba(45,35,18,.035);
+}
+
+.dark.admin-page .admin-subcategory-toolbar {
+  box-shadow: 0 5px 20px rgba(0,0,0,.13);
+}
+
+.admin-page .admin-product-card p.text-lg,
+.admin-page .admin-product-card p.text-xl {
+  color: var(--brand-gold) !important;
+}
+
+/* Unified settings menu */
+.admin-page .admin-settings-panel,
+.admin-page .admin-form,
+.admin-page .admin-product-card {
+  color: var(--text-primary);
+}
+
+.admin-page .admin-product-card button:hover {
+  border-color: color-mix(in srgb, var(--event-primary) 35%, var(--border-subtle));
+}
+
+.admin-page .admin-upload-button {
+  border-color: color-mix(in srgb, var(--event-primary) 38%, var(--border-subtle));
+  color: var(--event-primary);
+}
+
+.admin-page .admin-upload-button:hover {
+  background: color-mix(in srgb, var(--event-primary) 8%, var(--surface-card));
+}
+
+.admin-page .admin-settings-action {
+  background: var(--event-primary);
+  border-color: color-mix(in srgb, var(--event-primary) 35%, transparent);
+}
+
+.admin-page .admin-settings-icon {
+  background: color-mix(in srgb, var(--event-primary) 11%, var(--surface-secondary));
+  color: var(--event-primary);
+}
+
+.admin-page .admin-settings-chevron {
+  color: var(--event-secondary);
+}
+
+.admin-page .admin-settings-panel {
+  border-color: var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.admin-page .admin-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 17px;
+  padding: 14px 15px;
+  background: var(--surface-secondary);
+}
+
+.admin-page .admin-settings-row-button {
+  text-align: left;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.admin-page .admin-settings-row-button:hover {
+  transform: translateY(-1px);
+  border-color: var(--admin-secondary);
+  background: color-mix(in srgb, var(--admin-secondary) 7%, var(--surface-card));
+}
+
+.admin-page .admin-settings-icon {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: var(--admin-primary-soft);
+  color: var(--admin-primary);
+}
+
+.admin-page .admin-settings-action {
+  flex: 0 0 auto;
+  border: 1px solid rgba(47,121,78,.25);
+  border-radius: 999px;
+  padding: 9px 13px;
+  background: var(--admin-primary);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  transition: filter .2s ease, transform .2s ease;
+}
+
+.admin-page .admin-settings-action:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.admin-page .admin-settings-chevron {
+  color: var(--admin-secondary);
+  font-size: 25px;
+  line-height: 1;
+}
+
+.admin-page .admin-settings-close {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.admin-page .admin-settings-trigger {
+  min-height: 40px;
+  border-color: rgba(47,121,78,.25);
+  background: var(--admin-primary-soft);
+  color: var(--admin-primary);
+}
+
+.admin-page .admin-settings-trigger:hover {
+  border-color: var(--admin-primary);
+  background: var(--admin-primary);
+  color: #fff;
+}
+
+.admin-page .admin-primary-button,
+.admin-page .admin-tab-pill.is-active,
+.admin-page .admin-subcategory-pill.is-active {
+  background: var(--admin-primary) !important;
+  border-color: var(--admin-primary) !important;
+  color: #fff !important;
+}
+
+.admin-page .admin-navigation-link:hover,
+.admin-page .admin-settings-row-button:hover {
+  border-color: var(--admin-secondary);
+}
+
+.admin-page .admin-stat-card svg,
+.admin-page .admin-product-card p.text-lg,
+.admin-page .admin-product-card p.text-xl {
+  color: var(--admin-primary) !important;
+}
+
+.admin-page .admin-main .text-\[var\(--brand-gold\)\] {
+  color: var(--admin-primary) !important;
+}
+
+.admin-page .admin-main > div:first-child p:first-child,
+.admin-page .admin-main > div:nth-child(2) > div:first-child p:first-child {
+  color: var(--admin-accent) !important;
+}
+
+.admin-page .admin-product-card button[title="Edit package"]:hover,
+.admin-page .admin-product-card button[title="Duplicate package"]:hover {
+  color: var(--admin-secondary);
+}
+
+/* Final contrast pass */
+.dark.admin-page {
+  --text-secondary: #c9c2b6;
+  --text-muted: #aaa293;
+  --border-subtle: #3b382f;
+  --admin-primary-soft: color-mix(in srgb, var(--event-primary) 16%, transparent);
+}
+
+.admin-page .fixed.inset-0 > div {
+  color: var(--text-primary) !important;
+}
+
+.admin-page .fixed.inset-0 > div h1,
+.admin-page .fixed.inset-0 > div h2,
+.admin-page .fixed.inset-0 > div h3,
+.admin-page .fixed.inset-0 > div strong,
+.admin-page .fixed.inset-0 > div .font-bold,
+.admin-page .fixed.inset-0 > div .font-extrabold,
+.admin-page .fixed.inset-0 > div .font-black {
+  color: var(--text-primary);
+}
+
+.admin-page .fixed.inset-0 > div p,
+.admin-page .fixed.inset-0 > div label,
+.admin-page .fixed.inset-0 > div span,
+.admin-page .fixed.inset-0 > div .text-xs,
+.admin-page .fixed.inset-0 > div .text-\[10px\],
+.admin-page .fixed.inset-0 > div .text-\[11px\] {
+  color: var(--text-secondary);
+}
+
+.admin-page .fixed.inset-0 > div input:not([type="checkbox"]),
+.admin-page .fixed.inset-0 > div textarea,
+.admin-page .fixed.inset-0 > div select {
+  min-height: 44px;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 13px;
+  background: var(--surface-secondary) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none;
+}
+
+.admin-page .fixed.inset-0 > div input::placeholder,
+.admin-page .fixed.inset-0 > div textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 1;
+}
+
+.admin-page .fixed.inset-0 > div input:focus,
+.admin-page .fixed.inset-0 > div textarea:focus,
+.admin-page .fixed.inset-0 > div select:focus {
+  border-color: var(--event-primary) !important;
+  box-shadow: 0 0 0 3px var(--event-glow);
+  outline: none;
+}
+
+.admin-page .fixed.inset-0 > div input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--event-primary);
+  cursor: pointer;
+}
+
+.admin-page .fixed.inset-0 > div label:has(input[type="checkbox"]),
+.admin-page .fixed.inset-0 > div .admin-settings-row {
+  border-color: var(--border-subtle) !important;
+  background: var(--surface-secondary) !important;
+}
+
+.admin-page .fixed.inset-0 > div button:not(.admin-settings-close) {
+  transition: transform .18s ease, filter .18s ease, border-color .18s ease;
+}
+
+.admin-page .fixed.inset-0 > div button:not(.admin-settings-close):hover {
+  filter: brightness(1.06);
+}
+
+.admin-page .fixed.inset-0 > div button:focus-visible {
+  outline: 2px solid var(--event-primary);
+  outline-offset: 3px;
+}
+
+.admin-page .admin-settings-panel > p {
+  color: var(--text-muted) !important;
+}
+
+.admin-page .admin-settings-row-button > span:nth-child(2) > span:first-child {
+  color: var(--text-primary) !important;
+}
+
+.admin-page .admin-settings-row-button > span:nth-child(2) > span:last-child {
+  color: var(--text-secondary) !important;
+}
+
+.admin-page .admin-settings-action,
+.admin-page .admin-settings-trigger,
+.admin-page .admin-primary-button,
+.admin-page .admin-tab-pill.is-active,
+.admin-page .admin-subcategory-pill.is-active {
+  background: var(--event-primary) !important;
+  border-color: var(--event-primary) !important;
+  color: #fff !important;
+}
+
+.admin-page .admin-settings-trigger:hover {
+  color: #fff !important;
+}
+
+.admin-page .admin-settings-icon {
+  background: color-mix(in srgb, var(--event-primary) 13%, var(--surface-secondary));
+  color: var(--event-primary);
+}
+
+.admin-page .admin-settings-chevron {
+  color: var(--event-primary);
+}
+
+.admin-page .admin-settings-close:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* Responsive layouts */
+@media (max-width: 700px) {
+  .admin-page .admin-header > div {
+    min-height: 70px;
+  }
+
+  .admin-page .admin-header-actions {
+    gap: 6px;
+  }
+
+  .admin-page .admin-header-action,
+  .admin-page .admin-primary-button,
+  .admin-page .admin-logout-button {
+    min-height: 35px;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .admin-page .admin-main {
+    padding-top: 27px;
+  }
+
+  .admin-page .admin-stat-card {
+    min-height: 126px;
+    padding: 11px;
+  }
+
+  .admin-page .admin-stat-card span:first-child {
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+
+  .admin-page .admin-product-card {
+    padding: 0 !important;
+  }
+
+  .admin-page .admin-product-card > div:first-child {
+    aspect-ratio: 1 / 1.05;
+  }
+
+  .admin-page .admin-product-card > div:last-child {
+    min-height: 0;
+    padding: 10px 9px 9px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-page .admin-header > div {
+    gap: 7px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .admin-page .admin-header img {
+    height: 38px;
+  }
+
+  .admin-page .admin-header-actions {
+    gap: 5px;
+  }
+
+  .admin-page .admin-header-action {
+    width: 35px;
+    padding: 7px;
+  }
+
+  .admin-page .admin-header-action span:not([aria-hidden="true"]) {
+    display: none;
+  }
+
+  .admin-page .admin-logout-button {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .admin-page .admin-stats-grid {
+    gap: 9px;
+  }
+
+  .admin-page .admin-stat-card {
+    min-height: 112px;
+    border-radius: 17px;
+    padding: 12px;
+  }
+
+  .admin-page .admin-stat-card > span {
+    font-size: 17px;
+  }
+
+  .admin-page .admin-stat-card p.text-xs {
+    font-size: 10px;
+  }
+
+  .admin-page .admin-stat-card p.text-2xl {
+    font-size: 21px;
+  }
+
+  .admin-page .admin-tabs {
+    justify-content: flex-start;
+  }
+
+  .admin-page .admin-tab-pill {
+    padding: 9px 16px;
+    font-size: 11px;
+  }
+
+  .admin-page .admin-subcategory-toolbar > div {
+    justify-content: flex-start;
+  }
+
+  .admin-page .admin-navigation-inner {
+    justify-content: flex-start;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .admin-page .admin-navigation-link {
+    min-height: 35px;
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+
+  .admin-page .admin-stats-grid {
+    gap: 9px;
+  }
+
+  .admin-page .admin-stat-card {
+    min-height: 112px;
+  }
+
+  .admin-page .admin-product-card {
+    border-radius: 18px;
+  }
+
+  .admin-page .admin-product-card > div:first-child {
+    aspect-ratio: 1 / 1.08;
+  }
+
+  .admin-page .admin-product-card > div:last-child {
+    padding: 9px 8px 8px;
+  }
+
+  .admin-page .admin-settings-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-page .admin-settings-row > .admin-settings-action {
+    margin-left: auto;
+  }
+}

@@ -1,159 +1,268 @@
+
 @import "tailwindcss";
 
-/* ===== ROOT COLORS ===== */
+/* =========================================================
+   KIDO FLOWERS & GIFTS — GLOBAL DESIGN SYSTEM
+
+   HOW TO EDIT THIS FILE:
+   1. Start with QUICK EDIT SETTINGS below.
+   2. Change values there to customize the website.
+   3. The sections below control individual components.
+   4. Keep existing class names — they are connected to
+      your React components.
+
+   IMPORTANT:
+   - Main colors and layout sizes are in QUICK EDIT SETTINGS.
+   - Dark mode colors are controlled separately.
+   - Seasonal colors are controlled in EVENT THEMES.
+   - Website text and content belong in config/site.ts
+     or Firebase, not in this CSS file.
+   ========================================================= */
+
+
+/* =========================================================
+   1. QUICK EDIT SETTINGS — MAIN WEBSITE APPEARANCE
+
+   BRAND COLORS:
+   --brand-gold       Main gold color
+   --brand-green      Main green color
+   --brand-teal       Secondary green/teal color
+
+   PAGE:
+   --page-background  Main page background
+   --content-width    Maximum website content width
+   --page-padding     Side spacing on desktop
+
+   HEADER:
+   --header-height    Header height on desktop
+   --header-padding  Header side spacing
+
+   HERO:
+   --hero-height      Banner height
+   --hero-padding     Space inside the banner
+   --hero-radius      Banner rounded corners
+
+   PRODUCTS:
+   --product-columns  Number of desktop columns
+   --product-gap      Space between product cards
+   --product-radius   Product card rounded corners
+
+   RESPONSIVE:
+   Tablet and mobile settings are grouped here too.
+   You do not need to search through media queries to
+   adjust the main layout sizes.
+
+   ========================================================= */
+
 :root {
+    color-scheme: light;
+
+    /* ---------- BRAND COLORS ---------- */
     --brand-gold: #f39c12;
     --brand-green: #2f794e;
     --brand-light: #ffffff;
     --brand-teal: #16a085;
-    --soft-green: #f0fdf4;
-    --text-dark: #1a1a1a;
-    --brand-bg: #e3e7eb;
 
-    --background: var(--brand-bg);
+    /* ---------- PAGE BACKGROUND ---------- */
+    --page-background: #f5f7f5;
+    --soft-green: #f0fdf4;
+
+    --text-dark: #1a1a1a;
+    --brand-bg: var(--page-background);
+
+    --background: var(--page-background);
     --foreground: var(--text-dark);
 
-    /* Event theme variables */
+    /* ---------- SURFACE COLORS ---------- */
+    --surface: #ffffff;
+    --surface-secondary: #f8faf8;
+    --surface-muted: #eef3ef;
+
+    /* ---------- TEXT COLORS ---------- */
+    --text-primary: #1c2921;
+    --text-secondary: #718078;
+    --text-muted: #9aa69f;
+
+    /* ---------- BORDER COLORS ---------- */
+    --border: #e6ece7;
+    --border-strong: #d8e2da;
+
+    /* ---------- ACTIVE THEME COLORS ---------- */
     --event-primary: var(--brand-green);
     --event-secondary: var(--brand-gold);
     --event-accent: var(--brand-teal);
     --event-soft: var(--soft-green);
     --event-glow: rgba(47, 121, 78, 0.18);
+
+
+        /* ---------- ADMIN / SHARED COMPONENT ALIASES ---------- */
+    --surface-card: var(--surface);
+    --border-subtle: var(--border);
+    --border-gold: rgba(243, 156, 18, 0.35);
+    --brand-gold-dark: #d8870b;
+    --text-on-gold: #1a1a1a;
+
+    /* =====================================================
+       DESKTOP SETTINGS — DEFAULT
+       Screens wider than 1050px
+       ===================================================== */
+
+    /* ---------- HEADER ---------- */
+    --header-bg: rgba(255, 255, 255, 0.88);
+    --header-height: 78px;
+    --header-padding: 28px;
+
+    /* ---------- WEBSITE WIDTH ---------- */
+    --content-width: 1320px;
+    --page-padding: 28px;
+    --page-bottom-padding: 80px;
+
+    /* ---------- HERO BANNER ---------- */
+    --hero-height: 215px;
+    --hero-padding: 32px 45px;
+    --hero-margin-top: 22px;
+    --hero-radius: 30px;
+
+    /* ---------- PRODUCT GRID ---------- */
+    --product-columns: 4;
+    --product-gap: 23px;
+    --product-radius: 19px;
+    --product-image-ratio: 1 / 1.05;
+
+    /* ---------- PRODUCT SKELETON ---------- */
+    --skeleton-radius: 18px;
+
+
+    /* =====================================================
+       TABLET SETTINGS — UP TO 1050px
+       ===================================================== */
+
+    --header-height-tablet: 68px;
+    --header-padding-tablet: 17px;
+
+    --page-padding-tablet: 17px;
+    --page-bottom-padding-tablet: 55px;
+
+    --hero-height-tablet: 205px;
+    --hero-padding-tablet: 30px 35px;
+    --hero-margin-tablet: 22px;
+
+    --product-columns-tablet: 3;
+    --product-gap-tablet: 18px;
+
+
+    /* =====================================================
+       SMALL TABLET SETTINGS — UP TO 760px
+       ===================================================== */
+
+    --hero-height-small-tablet: 185px;
+    --hero-padding-small-tablet: 25px;
+    --hero-margin-small-tablet: 15px;
+
+    --product-columns-small-tablet: 2;
+    --product-gap-small-tablet: 15px;
+
+
+    /* =====================================================
+       MOBILE SETTINGS — UP TO 520px
+       ===================================================== */
+
+    --header-height-mobile: 65px;
+    --header-padding-mobile: 12px;
+
+    --page-padding-mobile: 12px;
+    --page-bottom-padding-mobile: 45px;
+
+    --hero-height-mobile: 175px;
+    --hero-padding-mobile: 22px 19px;
+    --hero-margin-mobile: 12px;
+    --hero-radius-mobile: 17px;
+
+    --product-columns-mobile: 2;
+    --product-gap-mobile: 11px;
+    --product-radius-mobile: 14px;
+    --product-image-ratio-mobile: 1 / 1.08;
+
+
+    /* =====================================================
+       EXTRA SMALL PHONE SETTINGS — UP TO 360px
+       ===================================================== */
+
+    --product-gap-small-mobile: 8px;
+
+
+    /* =====================================================
+       SHADOWS
+       ===================================================== */
+
+    --shadow-sm: 0 2px 10px rgba(25, 55, 36, 0.045);
+    --shadow-md: 0 10px 30px rgba(25, 55, 36, 0.075);
+    --shadow-lg: 0 20px 60px rgba(25, 55, 36, 0.12);
+
+
+    /* =====================================================
+       ROUNDED CORNERS
+       ===================================================== */
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-xl: var(--hero-radius);
+
+
+    /* =====================================================
+       ANIMATION SPEED
+       ===================================================== */
+
+    --transition: 0.25s ease;
 }
 
-/* =====================================================
-   EVENT THEMES
-   ===================================================== */
 
-/* 🇪🇹 Ethiopian New Year */
-.theme-newyear {
-    --brand-green: #176b4d;
-    --brand-gold: #e1ad3d;
-    --brand-teal: #16866e;
-    --soft-green: #fff8df;
+/* =========================================================
+   2. DARK MODE SETTINGS
 
-    --brand-bg: linear-gradient(
-        135deg,
-        #f7fff9,
-        #fff9e8,
-        #f1fbf5
-    );
+   Change these colors if you want to customize dark mode.
+   ========================================================= */
 
-    --event-primary: #176b4d;
-    --event-secondary: #e1ad3d;
-    --event-accent: #16866e;
-    --event-soft: #fff8df;
-    --event-glow: rgba(225, 173, 61, 0.25);
+.kido-store.dark {
+    color-scheme: dark;
+
+    --brand-bg: #101713;
+
+    --background: #101713;
+    --foreground: #edf5ef;
+
+    --surface: #18231c;
+    --surface-secondary: #1d2a22;
+    --surface-muted: #24342a;
+
+    --text-primary: #f0f6f1;
+    --text-secondary: #b0bdb4;
+    --text-muted: #84948a;
+
+    --border: #2a3a30;
+    --border-strong: #394c40;
+
+    --header-bg: rgba(20, 30, 24, 0.9);
+
+    --soft-green: #1d3527;
+
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.15);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.22);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.35);
+
+        /* ---------- ADMIN / SHARED COMPONENT ALIASES ---------- */
+    --surface-card: var(--surface);
+    --border-subtle: var(--border);
+    --border-gold: rgba(243, 156, 18, 0.3);
+    --brand-gold-dark: #f5b942;
+    --text-on-gold: #172019;
 }
 
-/* ❤️ Valentine's Day */
-.theme-valentine {
-    --brand-green: #8e1736;
-    --brand-gold: #d84a6a;
-    --brand-teal: #b92f52;
-    --soft-green: #fff1f5;
 
-    --brand-bg: linear-gradient(
-        135deg,
-        #fff5f7,
-        #ffe8ef,
-        #ffffff
-    );
-
-    --event-primary: #8e1736;
-    --event-secondary: #d84a6a;
-    --event-accent: #f19ab0;
-    --event-soft: #fff1f5;
-    --event-glow: rgba(216, 74, 106, 0.25);
-}
-
-/* 🎄 Christmas */
-.theme-christmas {
-    --brand-green: #12613e;
-    --brand-gold: #d4a638;
-    --brand-teal: #1b8158;
-    --soft-green: #f0faf4;
-
-    --brand-bg: linear-gradient(
-        135deg,
-        #f3fbf5,
-        #fff8e5,
-        #fff3f3
-    );
-
-    --event-primary: #12613e;
-    --event-secondary: #d4a638;
-    --event-accent: #b72d35;
-    --event-soft: #f0faf4;
-    --event-glow: rgba(212, 166, 56, 0.25);
-}
-
-/* ☪️ Muslim Holy Days */
-.theme-muslim {
-    --brand-green: #086b55;
-    --brand-gold: #d5aa45;
-    --brand-teal: #168d73;
-    --soft-green: #f1faf5;
-
-    --brand-bg: linear-gradient(
-        135deg,
-        #f1faf5,
-        #fff9e8,
-        #eef8f4
-    );
-
-    --event-primary: #086b55;
-    --event-secondary: #d5aa45;
-    --event-accent: #168d73;
-    --event-soft: #f1faf5;
-    --event-glow: rgba(213, 170, 69, 0.25);
-}
-
-/* 👔 Father's Day */
-.theme-fathers {
-    --brand-green: #183b63;
-    --brand-gold: #c9a447;
-    --brand-teal: #3675a8;
-    --soft-green: #eef5fb;
-
-    --brand-bg: linear-gradient(
-        135deg,
-        #f1f6fb,
-        #eaf1f8,
-        #fff9e9
-    );
-
-    --event-primary: #183b63;
-    --event-secondary: #c9a447;
-    --event-accent: #3675a8;
-    --event-soft: #eef5fb;
-    --event-glow: rgba(54, 117, 168, 0.25);
-}
-
-/* 🌷 Mother's Day */
-.theme-mothers {
-    --brand-green: #a32f61;
-    --brand-gold: #d5a45a;
-    --brand-teal: #c44d7d;
-    --soft-green: #fff2f7;
-
-    --brand-bg: linear-gradient(
-        135deg,
-        #fff5f8,
-        #fff0f5,
-        #fff9ed
-    );
-
-    --event-primary: #a32f61;
-    --event-secondary: #d5a45a;
-    --event-accent: #c44d7d;
-    --event-soft: #fff2f7;
-    --event-glow: rgba(228, 124, 163, 0.25);
-}
-
-/* =====================================================
-   TAILWIND THEME
-   ===================================================== */
+/* =========================================================
+   3. TAILWIND THEME CONNECTION
+   ========================================================= */
 
 @theme inline {
     --color-background: var(--background);
@@ -162,55 +271,1463 @@
     --font-mono: var(--font-geist-mono);
 }
 
-/* =====================================================
-   DARK MODE
-   ===================================================== */
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
-    }
+/* =========================================================
+   4. SEASONAL / EVENT THEMES
+
+   To customize a season, edit only its colors below.
+   ========================================================= */
+
+/* ---------- NEW YEAR ---------- */
+
+.theme-newyear {
+    --brand-green: #176b4d;
+    --brand-gold: #e1ad3d;
+    --brand-teal: #16866e;
+    --soft-green: #fff8df;
+
+    --brand-bg: linear-gradient(135deg, #f7fff9, #fff9e8, #f1fbf5);
+
+    --event-primary: #176b4d;
+    --event-secondary: #e1ad3d;
+    --event-accent: #16866e;
+    --event-soft: #fff8df;
+    --event-glow: rgba(225, 173, 61, 0.25);
 }
 
-/* =====================================================
-   BODY
-   ===================================================== */
+/* ---------- VALENTINE ---------- */
+
+.theme-valentine {
+    --brand-green: #8e1736;
+    --brand-gold: #d84a6a;
+    --brand-teal: #b92f52;
+    --soft-green: #fff1f5;
+
+    --brand-bg: linear-gradient(135deg, #fff5f7, #ffe8ef, #ffffff);
+
+    --event-primary: #8e1736;
+    --event-secondary: #d84a6a;
+    --event-accent: #f19ab0;
+    --event-soft: #fff1f5;
+    --event-glow: rgba(216, 74, 106, 0.25);
+}
+
+/* ---------- CHRISTMAS ---------- */
+
+.theme-christmas {
+    --brand-green: #12613e;
+    --brand-gold: #d4a638;
+    --brand-teal: #1b8158;
+    --soft-green: #f0faf4;
+
+    --brand-bg: linear-gradient(135deg, #f3fbf5, #fff8e5, #fff3f3);
+
+    --event-primary: #12613e;
+    --event-secondary: #d4a638;
+    --event-accent: #b72d35;
+    --event-soft: #f0faf4;
+    --event-glow: rgba(212, 166, 56, 0.25);
+}
+
+/* ---------- MUSLIM / RAMADAN ---------- */
+
+.theme-muslim {
+    --brand-green: #086b55;
+    --brand-gold: #d5aa45;
+    --brand-teal: #168d73;
+    --soft-green: #f1faf5;
+
+    --brand-bg: linear-gradient(135deg, #f1faf5, #fff9e8, #eef8f4);
+
+    --event-primary: #086b55;
+    --event-secondary: #d5aa45;
+    --event-accent: #168d73;
+    --event-soft: #f1faf5;
+    --event-glow: rgba(213, 170, 69, 0.25);
+}
+
+/* ---------- FATHER'S DAY ---------- */
+
+.theme-fathers {
+    --brand-green: #183b63;
+    --brand-gold: #c9a447;
+    --brand-teal: #3675a8;
+    --soft-green: #eef5fb;
+
+    --brand-bg: linear-gradient(135deg, #f1f6fb, #eaf1f8, #fff9e9);
+
+    --event-primary: #183b63;
+    --event-secondary: #c9a447;
+    --event-accent: #3675a8;
+    --event-soft: #eef5fb;
+    --event-glow: rgba(54, 117, 168, 0.25);
+}
+
+/* ---------- MOTHER'S DAY ---------- */
+
+.theme-mothers {
+    --brand-green: #a32f61;
+    --brand-gold: #d5a45a;
+    --brand-teal: #c44d7d;
+    --soft-green: #fff2f7;
+
+    --brand-bg: linear-gradient(135deg, #fff5f8, #fff0f5, #fff9ed);
+
+    --event-primary: #a32f61;
+    --event-secondary: #d5a45a;
+    --event-accent: #c44d7d;
+    --event-soft: #fff2f7;
+    --event-glow: rgba(228, 124, 163, 0.25);
+}
+
+/* Dark event themes keep the dark background. */
+
+.kido-store.dark[class*="theme-"] {
+    --brand-bg: #101713;
+    --surface: #18231c;
+    --surface-secondary: #1d2a22;
+    --surface-muted: #24342a;
+    --text-primary: #f0f6f1;
+    --text-secondary: #b0bdb4;
+    --border: #2a3a30;
+    --header-bg: rgba(20, 30, 24, 0.92);
+}
+
+
+/* =========================================================
+   5. GLOBAL STYLES
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
 
 body {
     margin: 0;
-    background: var(--brand-bg);
+    background: var(--background);
     color: var(--foreground);
     font-family: Arial, Helvetica, sans-serif;
-    transition: background 0.6s ease, color 0.4s ease;
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* =====================================================
-   EVENT BACKGROUND
-   ===================================================== */
+button,
+input,
+select {
+    font: inherit;
+}
 
-.theme-page {
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+::selection {
+    background: var(--event-primary);
+    color: white;
+}
+
+.kido-store {
     min-height: 100vh;
-
-    background:
-        radial-gradient(
-            circle at 10% 10%,
-            var(--event-glow),
-            transparent 28%
-        ),
-        radial-gradient(
-            circle at 90% 90%,
-            var(--event-glow),
-            transparent 25%
-        ),
-        var(--brand-bg);
-
-    transition: background 0.8s ease;
+    background: var(--brand-bg);
+    color: var(--text-primary);
+    position: relative;
+    isolation: isolate;
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* =====================================================
-   EVENT BUTTON / GRADIENT
-   ===================================================== */
+.kido-store button:focus-visible,
+.kido-store a:focus-visible,
+.kido-store select:focus-visible {
+    outline: 3px solid var(--event-secondary);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   6. HEADER
+   ========================================================= */
+
+.kido-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    background: var(--header-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.kido-header-inner {
+    max-width: var(--content-width);
+    height: var(--header-height);
+    padding: 0 var(--header-padding);
+    margin: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.kido-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.kido-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 13px;
+    flex-shrink: 0;
+}
+
+.kido-brand-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+}
+
+.kido-brand-copy strong {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+
+.kido-brand-copy small {
+    font-size: 11px;
+    color: var(--text-secondary);
+    max-width: 350px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.kido-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.kido-icon-button {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 21px;
+
+    display: grid;
+    place-items: center;
+
+    transition: var(--transition);
+}
+
+.kido-icon-button:hover {
+    border-color: var(--event-primary);
+    background: var(--event-soft);
+    transform: rotate(12deg);
+}
+
+.kido-language-switch {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    background: var(--surface-muted);
+    border-radius: 30px;
+}
+
+.kido-language-switch button {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 11px;
+    border-radius: 22px;
+    transition: var(--transition);
+}
+
+.kido-language-switch button.active {
+    background: var(--event-primary);
+    color: white;
+    box-shadow: 0 3px 10px var(--event-glow);
+}
+
+
+/* =========================================================
+   7. MAIN CONTAINER
+   ========================================================= */
+
+.kido-main {
+    width: 100%;
+    max-width: var(--content-width);
+    padding: 0 var(--page-padding) var(--page-bottom-padding);
+    margin: 0 auto;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+}
+
+
+/* =========================================================
+   8. HERO BANNER
+
+   IMPORTANT:
+   The background image is supplied by React through an
+   inline backgroundImage style.
+
+   Do not add a background shorthand here because it can
+   override the image supplied by the React component.
+   ========================================================= */
+
+.kido-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: var(--hero-height);
+    margin-top: var(--hero-margin-top);
+    padding: var(--hero-padding);
+
+    border-radius: var(--hero-radius);
+
+    background-color: var(--event-primary);
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+
+    box-shadow: var(--shadow-md);
+}
+
+.kido-hero::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+
+    width: 400px;
+    height: 400px;
+    right: 10%;
+    top: -260px;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.kido-hero::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+
+    width: 300px;
+    height: 300px;
+    right: 22%;
+    bottom: -260px;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+.kido-hero-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+}
+
+.kido-hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 13px;
+
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.kido-kicker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+
+    background: var(--brand-gold);
+    box-shadow: 0 0 12px var(--brand-gold);
+}
+
+.kido-hero h1 {
+    font-size: clamp(23px, 3vw, 36px);
+    font-weight: 850;
+    line-height: 1.35;
+
+    margin: 0;
+    max-width: 680px;
+
+    letter-spacing: -0.7px;
+    color: white;
+
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.kido-hero p {
+    margin: 10px 0 18px;
+
+    font-size: 14px;
+    line-height: 1.7;
+
+    color: rgba(255, 255, 255, 0.94);
+    max-width: 550px;
+
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.kido-hero-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 11px 19px;
+    border-radius: 30px;
+
+    background: white;
+    color: var(--event-primary);
+
+    font-size: 12px;
+    font-weight: 800;
+
+    transition: var(--transition);
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
+}
+
+.kido-hero-button span {
+    font-size: 17px;
+    transition: transform var(--transition);
+}
+
+.kido-hero-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.kido-hero-button:hover span {
+    transform: translate(3px, 3px);
+}
+
+.kido-hero-art {
+    position: relative;
+    width: 180px;
+    height: 155px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    z-index: 2;
+}
+
+.kido-hero-orbit {
+    position: absolute;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+}
+
+.kido-hero-orbit-one {
+    width: 150px;
+    height: 150px;
+}
+
+.kido-hero-orbit-two {
+    width: 115px;
+    height: 115px;
+}
+
+.kido-hero-symbol {
+    width: 85px;
+    height: 85px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+
+    backdrop-filter: blur(10px);
+
+    font-size: 63px;
+    color: white;
+
+    text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+
+    animation: heroFloat 4s ease-in-out infinite;
+}
+
+.kido-hero-spark {
+    position: absolute;
+    color: #ffe4a4;
+    font-size: 23px;
+}
+
+.spark-one {
+    top: 12px;
+    right: 15px;
+}
+
+.spark-two {
+    left: 10px;
+    top: 55px;
+}
+
+.spark-three {
+    right: 35px;
+    bottom: 0;
+}
+
+
+/* =========================================================
+   9. COLLECTION HEADING
+   ========================================================= */
+
+.kido-collection-heading {
+    text-align: center;
+    margin: 54px auto 25px;
+}
+
+.kido-section-eyebrow {
+    display: inline-block;
+    color: var(--event-primary);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+}
+
+.kido-collection-heading h2 {
+    margin: 0;
+    font-size: clamp(23px, 3vw, 31px);
+    line-height: 1.35;
+    font-weight: 850;
+    color: var(--text-primary);
+    letter-spacing: -0.8px;
+}
+
+.kido-collection-heading p {
+    margin: 9px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   10. MAIN CATEGORY TABS
+   ========================================================= */
+
+.kido-category-tabs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 28px 0 20px;
+}
+
+.kido-category-tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 49px;
+    padding: 10px 21px;
+
+    border-radius: 14px;
+    border: 1px solid var(--border);
+
+    background: var(--surface);
+    color: var(--text-secondary);
+
+    font-size: 12px;
+    font-weight: 750;
+
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.kido-category-tabs button:hover {
+    transform: translateY(-2px);
+    border-color: var(--event-primary);
+    color: var(--event-primary);
+}
+
+.kido-category-tabs button.active {
+    color: white;
+    background: var(--event-primary);
+    border-color: var(--event-primary);
+    box-shadow: 0 7px 18px var(--event-glow);
+}
+
+.kido-tab-icon {
+    font-size: 18px;
+}
+
+
+/* =========================================================
+   11. SUBCATEGORY FILTERS
+   ========================================================= */
+
+.kido-subcategory-area {
+    width: 100%;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.kido-subcategory-list {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.kido-subcategory-list button {
+    padding: 9px 16px;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+
+    background: var(--surface);
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    transition: var(--transition);
+}
+
+.kido-subcategory-list button:hover {
+    color: var(--event-primary);
+    border-color: var(--event-primary);
+}
+
+.kido-subcategory-list button.active {
+    background: var(--event-soft);
+    border-color: var(--event-primary);
+    color: var(--event-primary);
+}
+
+
+/* =========================================================
+   12. RESULTS TOOLBAR
+   ========================================================= */
+
+.kido-results-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin: 32px 0 18px;
+    padding-bottom: 13px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.kido-results-toolbar > p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.kido-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.kido-sort select {
+    max-width: 220px;
+    padding: 9px 12px;
+
+    background: var(--surface);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    font-size: 11px;
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   13. PRODUCT GRID
+   ========================================================= */
+
+.kido-product-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--product-columns), minmax(0, 1fr));
+    gap: var(--product-gap);
+    align-items: stretch;
+}
+
+.kido-product-card {
+    min-width: 0;
+    overflow: hidden;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--product-radius);
+
+    box-shadow: var(--shadow-sm);
+
+    display: flex;
+    flex-direction: column;
+
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.kido-product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+}
+
+.kido-product-image-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--product-image-ratio);
+
+    display: block;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+
+    background: var(--surface-muted);
+    text-align: left;
+}
+
+.kido-product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.kido-product-card:hover .kido-product-image {
+    transform: scale(1.055);
+}
+
+.kido-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--event-primary);
+    font-size: 75px;
+    opacity: 0.35;
+}
+
+.kido-product-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+
+    padding: 6px 10px;
+    border-radius: 20px;
+
+    color: white;
+    background: var(--event-primary);
+
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 0.8px;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.13);
+}
+
+.kido-photo-count {
+    position: absolute;
+    right: 11px;
+    top: 11px;
+
+    padding: 6px 9px;
+    border-radius: 20px;
+
+    color: white;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.kido-image-view {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translate(-50%, 8px);
+
+    padding: 8px 13px;
+    border-radius: 25px;
+
+    color: #1c2921;
+    background: white;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    opacity: 0;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.kido-product-card:hover .kido-image-view {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+
+/* =========================================================
+   14. PRODUCT INFORMATION — PACKAGE CARD TEXT
+   ========================================================= */
+
+.kido-product-info {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.kido-product-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 11px;
+}
+
+.kido-product-category {
+    color: var(--event-primary);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kido-product-price {
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.kido-product-price small {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.kido-product-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    overflow: hidden;
+    min-height: 65px;
+
+    padding: 0;
+    border: 0;
+    background: transparent;
+
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.8;
+    text-align: left;
+
+    cursor: pointer;
+    margin-bottom: 16px;
+}
+
+.kido-product-description:hover {
+    color: var(--text-primary);
+}
+
+.kido-order-button {
+    width: 100%;
+    min-height: 43px;
+
+    margin-top: auto;
+    padding: 11px 14px;
+
+    border: 0;
+    border-radius: 11px;
+
+    background: var(--event-primary);
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    font-size: 11px;
+    font-weight: 850;
+
+    transition: var(--transition);
+}
+
+.kido-order-button span {
+    font-size: 16px;
+    transition: transform var(--transition);
+}
+
+.kido-order-button:hover:not(:disabled) {
+    filter: brightness(1.09);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px var(--event-glow);
+}
+
+.kido-order-button:hover:not(:disabled) span {
+    transform: translate(3px, -2px);
+}
+
+
+/* =========================================================
+   15. EMPTY / ERROR STATES
+   ========================================================= */
+
+.kido-empty-state {
+    min-height: 260px;
+    padding: 40px 20px;
+    text-align: center;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+}
+
+.kido-empty-state > span {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+
+    color: var(--event-primary);
+    background: var(--event-soft);
+
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.kido-empty-state h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 17px;
+}
+
+.kido-empty-state p {
+    margin: 8px 0 18px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.kido-empty-state button {
+    border: 0;
+    border-radius: 30px;
+    padding: 10px 20px;
+    background: var(--event-primary);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   16. PRODUCT LOADING SKELETON
+   ========================================================= */
+
+.kido-product-skeleton {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--skeleton-radius);
+    overflow: hidden;
+    padding-bottom: 15px;
+}
+
+.kido-skeleton-image {
+    width: 100%;
+    aspect-ratio: var(--product-image-ratio);
+    background: linear-gradient(
+        100deg,
+        var(--surface-muted) 25%,
+        var(--border) 40%,
+        var(--surface-muted) 65%
+    );
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s infinite;
+}
+
+.kido-skeleton-line {
+    height: 11px;
+    margin: 15px 14px 0;
+    border-radius: 10px;
+    background: var(--surface-muted);
+}
+
+.kido-skeleton-line.short {
+    width: 45%;
+    margin-top: 18px;
+}
+
+.kido-skeleton-button {
+    height: 39px;
+    margin: 18px 14px 0;
+    border-radius: 10px;
+    background: var(--surface-muted);
+}
+
+
+/* =========================================================
+   17. FOOTER
+   ========================================================= */
+
+.kido-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+
+    color: white;
+    background: #172c20;
+}
+
+.kido-footer-inner {
+    max-width: var(--content-width);
+    margin: auto;
+    padding: 50px 28px 22px;
+
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 40px;
+}
+
+.kido-footer-brand img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    border-radius: 13px;
+    margin-bottom: 15px;
+    background: white;
+    padding: 4px;
+}
+
+.kido-footer-brand h2 {
+    margin: 0 0 9px;
+    font-size: 18px;
+    font-weight: 850;
+}
+
+.kido-footer-brand p {
+    max-width: 410px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.kido-social-links {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 19px;
+}
+
+.kido-social-links a {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    border-radius: 50%;
+
+    display: grid;
+    place-items: center;
+
+    font-size: 17px;
+    transition: var(--transition);
+}
+
+.kido-social-links a:hover {
+    background: var(--brand-gold);
+    color: #172c20;
+    border-color: var(--brand-gold);
+    transform: translateY(-3px);
+}
+
+.kido-footer-contact h3 {
+    margin: 5px 0 20px;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.kido-footer-contact a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-bottom: 16px;
+
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 12px;
+    line-height: 1.6;
+
+    transition: var(--transition);
+}
+
+.kido-footer-contact a span {
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.09);
+    color: #f6c66e;
+    font-size: 17px;
+}
+
+.kido-footer-contact a:hover {
+    color: white;
+}
+
+.kido-footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 18px;
+    margin-top: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.kido-footer-bottom p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.kido-footer-bottom a {
+    color: #f3c36c;
+    font-weight: 750;
+}
+
+.kido-footer-bottom a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   18. PRODUCT GALLERY MODAL
+   ========================================================= */
+
+.kido-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 22px;
+
+    background: rgba(7, 17, 11, 0.74);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    animation: modalFadeIn 0.2s ease;
+}
+
+.kido-product-modal {
+    position: relative;
+
+    width: min(940px, 100%);
+    max-height: min(800px, 92vh);
+    overflow-y: auto;
+
+    background: var(--surface);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border);
+    border-radius: 23px;
+
+    box-shadow: 0 30px 100px rgba(0, 0, 0, 0.35);
+
+    animation: modalSlideUp 0.3s ease;
+}
+
+.kido-modal-close {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    z-index: 5;
+
+    width: 39px;
+    height: 39px;
+
+    border: 1px solid var(--border);
+    border-radius: 50%;
+
+    background: var(--surface);
+    color: var(--text-primary);
+
+    font-size: 24px;
+    line-height: 1;
+
+    display: grid;
+    place-items: center;
+
+    transition: var(--transition);
+}
+
+.kido-modal-close:hover {
+    background: var(--event-primary);
+    border-color: var(--event-primary);
+    color: white;
+    transform: rotate(90deg);
+}
+
+.kido-gallery-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    min-height: 480px;
+}
+
+.kido-gallery-visual {
+    min-width: 0;
+    padding: 25px;
+    background: var(--surface-secondary);
+}
+
+.kido-gallery-main-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--surface-muted);
+}
+
+.kido-gallery-main-image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.kido-gallery-no-image {
+    height: 100%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.kido-gallery-no-image span {
+    color: var(--event-primary);
+    font-size: 65px;
+}
+
+.kido-gallery-no-image p {
+    font-size: 12px;
+}
+
+.kido-gallery-counter {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    color: white;
+    background: rgba(0, 0, 0, 0.65);
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.kido-gallery-thumbnails {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.kido-gallery-thumbnails button {
+    width: 66px;
+    height: 66px;
+    flex: 0 0 66px;
+
+    padding: 3px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+
+    background: var(--surface);
+    overflow: hidden;
+}
+
+.kido-gallery-thumbnails button.active {
+    border-color: var(--event-primary);
+}
+
+.kido-gallery-thumbnails img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.kido-gallery-details {
+    display: flex;
+    flex-direction: column;
+    padding: 45px 32px 30px;
+    gap: 23px;
+}
+
+.kido-gallery-eyebrow {
+    color: var(--event-primary);
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.kido-gallery-details h2 {
+    margin: 9px 0 0;
+    color: var(--text-primary);
+    font-size: 24px;
+    line-height: 1.4;
+    font-weight: 850;
+}
+
+.kido-gallery-price {
+    padding: 17px;
+    border-radius: 14px;
+    background: var(--event-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.kido-gallery-price > span {
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.kido-gallery-price strong {
+    color: var(--event-primary);
+    font-size: 25px;
+    font-weight: 900;
+}
+
+.kido-gallery-price small {
+    font-size: 12px;
+}
+
+.kido-gallery-description {
+    padding-top: 5px;
+}
+
+.kido-gallery-description h3 {
+    margin: 0 0 9px;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.kido-gallery-description p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+}
+
+.kido-gallery-order {
+    margin-top: auto;
+}
+
+.kido-gallery-order .kido-order-button {
+    min-height: 49px;
+    font-size: 13px;
+}
+
+.kido-gallery-order > p {
+    margin: 10px 0 0;
+    color: var(--text-muted);
+    font-size: 10px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   19. EVENT THEME BUTTONS / CARDS
+   ========================================================= */
 
 .theme-gradient {
     background: linear-gradient(
@@ -227,12 +1744,8 @@ body {
         var(--event-primary),
         var(--event-accent)
     );
-
     color: white;
-
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
+    transition: var(--transition);
 }
 
 .theme-button:hover {
@@ -240,15 +1753,8 @@ body {
     box-shadow: 0 8px 25px var(--event-glow);
 }
 
-/* =====================================================
-   EVENT CARDS
-   ===================================================== */
-
 .theme-card {
-    transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease,
-        border-color 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .theme-card:hover {
@@ -256,9 +1762,118 @@ body {
     box-shadow: 0 12px 30px var(--event-glow);
 }
 
-/* =====================================================
-   ANIMATIONS
-   ===================================================== */
+/* =========================================================
+   ADMIN — SHARED DESIGN SYSTEM
+   Uses the same colors and theme as the UserPage.
+   ========================================================= */
+
+.kido-admin {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--brand-bg);
+    color: var(--text-primary);
+}
+
+.kido-admin .admin-panel {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.kido-admin input,
+.kido-admin textarea,
+.kido-admin select {
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.kido-admin input::placeholder,
+.kido-admin textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.kido-admin input:focus,
+.kido-admin textarea:focus,
+.kido-admin select:focus {
+    outline: none;
+    border-color: var(--event-primary);
+    box-shadow: 0 0 0 3px var(--event-glow);
+}
+
+.kido-admin button {
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.kido-admin button:focus-visible {
+    outline: 3px solid var(--event-secondary);
+    outline-offset: 3px;
+}
+
+.kido-admin .admin-muted {
+    color: var(--text-secondary);
+}
+
+.kido-admin .admin-divider {
+    border-color: var(--border);
+}
+
+.kido-admin .admin-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.kido-admin .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.kido-admin .admin-table th,
+.kido-admin .admin-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.kido-admin .admin-table th {
+    color: var(--text-secondary);
+    background: var(--surface-secondary);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.kido-admin .admin-table td {
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.kido-admin .admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =========================================================
+   20. ANIMATIONS
+   ========================================================= */
+
+@keyframes heroFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(3deg);
+    }
+}
 
 @keyframes themeFade {
     from {
@@ -272,8 +1887,7 @@ body {
 }
 
 @keyframes themeGlow {
-    0%,
-    100% {
+    0%, 100% {
         box-shadow: 0 0 8px var(--event-glow);
     }
     50% {
@@ -282,8 +1896,7 @@ body {
 }
 
 @keyframes themeFloat {
-    0%,
-    100% {
+    0%, 100% {
         transform: translateY(0);
     }
     50% {
@@ -300,7 +1913,37 @@ body {
     }
 }
 
-/* Custom Particle Keyframes */
+@keyframes skeletonShimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =========================================================
+   21. EVENT PARTICLES
+   ========================================================= */
+
 @keyframes particleFall {
     0% {
         transform: translateY(-10vh) rotate(0deg);
@@ -327,33 +1970,6 @@ body {
     }
 }
 
-.theme-animate {
-    animation: themeFade 0.6s ease both;
-}
-
-.theme-glow {
-    animation: themeGlow 3s ease-in-out infinite;
-}
-
-.theme-float {
-    animation: themeFloat 3s ease-in-out infinite;
-}
-
-.theme-shine {
-    background: linear-gradient(
-        110deg,
-        var(--event-primary) 35%,
-        var(--event-secondary) 50%,
-        var(--event-primary) 65%
-    );
-    background-size: 200% 100%;
-    animation: themeShine 4s linear infinite;
-}
-
-/* =====================================================
-   DYNAMIC THEME PARTICLES (MULTIPLE EMOJIS)
-   ===================================================== */
-
 .event-particles {
     position: fixed;
     inset: 0;
@@ -362,44 +1978,42 @@ body {
     overflow: hidden;
 }
 
-/* Base style for all falling spans */
 .event-particles span {
     position: absolute;
     top: -50px;
     font-size: 24px;
     opacity: 0;
-    animation: particleFall 8s linear infinite, particleSway 4s ease-in-out infinite alternate;
+    animation:
+        particleFall 8s linear infinite,
+        particleSway 4s ease-in-out infinite alternate;
 }
 
-/* 🇪🇹 New Year (Adey Abeba) */
 .theme-newyear .event-particles span::after {
     content: "🌼";
     filter: drop-shadow(0 0 5px rgba(225, 173, 61, 0.4));
 }
 
-/* ❤️ Valentine's Day (Hearts) */
 .theme-valentine .event-particles span::after {
     content: "❤️";
     filter: drop-shadow(0 0 5px rgba(216, 74, 106, 0.4));
 }
 
-/* 🎄 Christmas (Snowflakes) */
 .theme-christmas .event-particles span::after {
     content: "❄️";
     filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
 }
 
-/* ☪️ Muslim Holy Days (Mix of Moons and Stars) */
 .theme-muslim .event-particles span::after {
     content: "🌙";
     color: #d5aa45;
-    filter: drop-shadow(0 0 5px rgba(213, 170, 69, 0.6));
-}
-.theme-muslim .event-particles span:nth-child(even)::after {
-    content: "⭐"; /* Every second emoji is a star */
 }
 
-/* Randomize horizontal positions, delays, and sizes for the 15 spans */
+.theme-muslim .event-particles span:nth-child(even)::after {
+    content: "⭐";
+}
+
+/* Individual particle positions and animation delays */
+
 .event-particles span:nth-child(1) { left: 5%; animation-delay: 0s, 0s; animation-duration: 20s, 4s; }
 .event-particles span:nth-child(2) { left: 15%; animation-delay: 2s, 1s; animation-duration: 15s, 3s; font-size: 18px; }
 .event-particles span:nth-child(3) { left: 25%; animation-delay: 4s, 2s; animation-duration: 10s, 5s; }
@@ -416,9 +2030,538 @@ body {
 .event-particles span:nth-child(14) { left: 70%; animation-delay: 5.5s, 1.5s; animation-duration: 10s, 5.5s; }
 .event-particles span:nth-child(15) { left: 90%; animation-delay: 0s, 2.5s; animation-duration: 8.5s, 3.5s; font-size: 26px; }
 
-/* =====================================================
-   ACCESSIBILITY
-   ===================================================== */
+
+/* =========================================================
+   22. TABLET — SCREENS UP TO 1050px
+
+   Edit tablet dimensions in QUICK EDIT SETTINGS.
+   ========================================================= */
+
+@media (max-width: 1050px) {
+    .kido-header-inner {
+        height: var(--header-height-tablet);
+        padding: 0 var(--header-padding-tablet);
+    }
+
+    .kido-main {
+        padding-left: var(--page-padding-tablet);
+        padding-right: var(--page-padding-tablet);
+    }
+
+    .kido-product-grid {
+        grid-template-columns: repeat(var(--product-columns-tablet), minmax(0, 1fr));
+        gap: var(--product-gap-tablet);
+    }
+
+    .kido-hero {
+        min-height: var(--hero-height-tablet);
+        padding: var(--hero-padding-tablet);
+        margin-top: var(--hero-margin-tablet);
+    }
+
+    .kido-hero-art {
+        width: 150px;
+    }
+}
+
+
+/* =========================================================
+   23. SMALL TABLET — SCREENS UP TO 760px
+
+   Edit small tablet dimensions in QUICK EDIT SETTINGS.
+   ========================================================= */
+
+@media (max-width: 760px) {
+    .kido-header-inner {
+        height: var(--header-height-tablet);
+        padding: 0 var(--header-padding-tablet);
+    }
+
+    .kido-logo {
+        width: 42px;
+        height: 42px;
+    }
+
+    .kido-brand-copy strong {
+        font-size: 13px;
+    }
+
+    .kido-brand-copy small {
+        max-width: 200px;
+        font-size: 10px;
+    }
+
+    .kido-main {
+        padding: 0 var(--page-padding-tablet) var(--page-bottom-padding-tablet);
+    }
+
+    .kido-hero {
+        min-height: var(--hero-height-small-tablet);
+        margin-top: var(--hero-margin-small-tablet);
+        padding: var(--hero-padding-small-tablet);
+    }
+
+    .kido-hero-art {
+        width: 120px;
+        height: 130px;
+    }
+
+    .kido-hero-orbit-one {
+        width: 120px;
+        height: 120px;
+    }
+
+    .kido-hero-orbit-two {
+        width: 95px;
+        height: 95px;
+    }
+
+    .kido-hero-symbol {
+        width: 70px;
+        height: 70px;
+        font-size: 52px;
+    }
+
+    .kido-collection-heading {
+        margin-top: 42px;
+    }
+
+    .kido-product-grid {
+        grid-template-columns: repeat(var(--product-columns-small-tablet), minmax(0, 1fr));
+        gap: var(--product-gap-small-tablet);
+    }
+
+    .kido-footer-inner {
+        padding: 40px 22px 20px;
+    }
+}
+
+
+/* =========================================================
+   24. MOBILE — SCREENS UP TO 520px
+
+   Edit phone dimensions in QUICK EDIT SETTINGS.
+   ========================================================= */
+
+@media (max-width: 520px) {
+    html {
+        scroll-padding-top: 75px;
+    }
+
+    .kido-header-inner {
+        height: var(--header-height-mobile);
+        padding: 0 var(--header-padding-mobile);
+        gap: 8px;
+    }
+
+    .kido-brand {
+        gap: 8px;
+    }
+
+    .kido-logo {
+        width: 37px;
+        height: 37px;
+        border-radius: 10px;
+    }
+
+    .kido-brand-copy strong {
+        font-size: 11px;
+    }
+
+    .kido-brand-copy small {
+        max-width: 150px;
+        font-size: 9px;
+    }
+
+    .kido-header-actions {
+        gap: 7px;
+    }
+
+    .kido-icon-button {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+    }
+
+    .kido-language-switch {
+        gap: 1px;
+        padding: 3px;
+    }
+
+    .kido-language-switch button {
+        padding: 7px 8px;
+        font-size: 9px;
+    }
+
+    .kido-main {
+        padding: 0 var(--page-padding-mobile) var(--page-bottom-padding-mobile);
+    }
+
+
+    /* ---------- MOBILE HERO ---------- */
+
+    .kido-hero {
+        min-height: var(--hero-height-mobile);
+        margin-top: var(--hero-margin-mobile);
+        padding: var(--hero-padding-mobile);
+        border-radius: var(--hero-radius-mobile);
+    }
+
+    .kido-hero-copy {
+        max-width: 100%;
+    }
+
+    .kido-hero-kicker {
+        font-size: 8px;
+        letter-spacing: 1.2px;
+        margin-bottom: 9px;
+    }
+
+    .kido-hero h1 {
+        font-size: 21px;
+        line-height: 1.4;
+        max-width: 100%;
+    }
+
+    .kido-hero p {
+        font-size: 11px;
+        line-height: 1.6;
+        margin: 7px 0 13px;
+        max-width: 100%;
+    }
+
+    .kido-hero-button {
+        padding: 9px 14px;
+        font-size: 10px;
+    }
+
+    .kido-hero-art {
+        display: none;
+    }
+
+
+    /* ---------- COLLECTION HEADING ---------- */
+
+    .kido-collection-heading {
+        margin: 37px auto 20px;
+    }
+
+    .kido-section-eyebrow {
+        font-size: 8px;
+        letter-spacing: 1.4px;
+    }
+
+    .kido-collection-heading h2 {
+        font-size: 22px;
+    }
+
+    .kido-collection-heading p {
+        font-size: 11px;
+        padding: 0 10px;
+    }
+
+
+    /* ---------- CATEGORY TABS ---------- */
+
+    .kido-category-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        margin: 22px 0 16px;
+    }
+
+    .kido-category-tabs button {
+        min-height: 67px;
+        padding: 9px 4px;
+        border-radius: 12px;
+
+        flex-direction: column;
+        gap: 5px;
+
+        font-size: 9px;
+        line-height: 1.35;
+        text-align: center;
+    }
+
+    .kido-tab-icon {
+        font-size: 20px;
+    }
+
+
+    /* ---------- SUBCATEGORY FILTERS ---------- */
+
+    .kido-subcategory-area {
+        margin-bottom: 19px;
+    }
+
+    .kido-subcategory-list {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 2px 1px 8px;
+
+        scrollbar-width: none;
+    }
+
+    .kido-subcategory-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .kido-subcategory-list button {
+        flex-shrink: 0;
+        padding: 8px 13px;
+        font-size: 10px;
+    }
+
+
+    /* ---------- RESULTS TOOLBAR ---------- */
+
+    .kido-results-toolbar {
+        margin: 22px 0 14px;
+    }
+
+    .kido-results-toolbar > p {
+        font-size: 10px;
+    }
+
+    .kido-sort {
+        gap: 5px;
+        font-size: 10px;
+    }
+
+    .kido-sort select {
+        max-width: 155px;
+        padding: 8px 7px;
+        font-size: 9px;
+    }
+
+
+    /* ---------- PRODUCT GRID ---------- */
+
+    .kido-product-grid {
+        grid-template-columns: repeat(var(--product-columns-mobile), minmax(0, 1fr));
+        gap: var(--product-gap-mobile);
+    }
+
+    .kido-product-card {
+        border-radius: var(--product-radius-mobile);
+    }
+
+    .kido-product-image-wrap {
+        aspect-ratio: var(--product-image-ratio-mobile);
+    }
+
+    .kido-product-tag {
+        top: 8px;
+        left: 8px;
+        padding: 5px 7px;
+        font-size: 8px;
+    }
+
+    .kido-photo-count {
+        top: 8px;
+        right: 7px;
+        padding: 5px 7px;
+        font-size: 8px;
+    }
+
+    .kido-image-view {
+        display: none;
+    }
+
+
+    /* ---------- PRODUCT TEXT ---------- */
+
+    .kido-product-info {
+        padding: 11px 10px;
+    }
+
+    .kido-product-topline {
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 7px;
+    }
+
+    .kido-product-category {
+        font-size: 10px;
+    }
+
+    .kido-product-price {
+        font-size: 15px;
+    }
+
+    .kido-product-price small {
+        font-size: 10px;
+    }
+
+    .kido-product-description {
+        min-height: 58px;
+        margin-bottom: 11px;
+        font-size: 12px;
+        line-height: 1.7;
+        -webkit-line-clamp: 3;
+    }
+
+    .kido-order-button {
+        min-height: 38px;
+        padding: 9px 7px;
+        border-radius: 9px;
+        font-size: 9px;
+        gap: 5px;
+    }
+
+    .kido-order-button span {
+        font-size: 13px;
+    }
+
+
+    /* ---------- EMPTY STATE ---------- */
+
+    .kido-empty-state {
+        min-height: 220px;
+        padding: 25px 15px;
+    }
+
+    .kido-empty-state h3 {
+        font-size: 14px;
+    }
+
+    .kido-empty-state p {
+        font-size: 11px;
+    }
+
+
+    /* ---------- FOOTER ---------- */
+
+    .kido-footer-inner {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 35px 19px 20px;
+    }
+
+    .kido-footer-brand h2 {
+        font-size: 16px;
+    }
+
+    .kido-footer-brand p {
+        font-size: 11px;
+    }
+
+    .kido-footer-contact h3 {
+        font-size: 13px;
+    }
+
+    .kido-footer-bottom {
+        grid-column: auto;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+        margin-top: 0;
+    }
+
+    .kido-footer-bottom p {
+        font-size: 9px;
+    }
+
+
+    /* ---------- GALLERY MODAL ---------- */
+
+    .kido-modal-backdrop {
+        padding: 9px;
+        align-items: center;
+    }
+
+    .kido-product-modal {
+        max-height: 94vh;
+        border-radius: 17px;
+    }
+
+    .kido-gallery-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .kido-gallery-visual {
+        padding: 13px;
+    }
+
+    .kido-gallery-main-image {
+        max-height: 330px;
+        aspect-ratio: 1 / 0.9;
+    }
+
+    .kido-gallery-thumbnails button {
+        width: 55px;
+        height: 55px;
+        flex-basis: 55px;
+    }
+
+    .kido-gallery-details {
+        padding: 15px 17px 20px;
+        gap: 15px;
+    }
+
+    .kido-gallery-details h2 {
+        font-size: 19px;
+    }
+
+    .kido-gallery-price {
+        padding: 13px;
+    }
+
+    .kido-gallery-price strong {
+        font-size: 22px;
+    }
+
+    .kido-gallery-description p {
+        font-size: 12px;
+    }
+
+    .kido-modal-close {
+        top: 9px;
+        right: 9px;
+        width: 34px;
+        height: 34px;
+        font-size: 21px;
+    }
+}
+
+
+/* =========================================================
+   25. EXTRA SMALL PHONES — SCREENS UP TO 360px
+   ========================================================= */
+
+@media (max-width: 360px) {
+    .kido-brand-copy small {
+        max-width: 110px;
+    }
+
+    .kido-language-switch button {
+        padding: 7px 6px;
+        font-size: 8px;
+    }
+
+    .kido-product-grid {
+        gap: var(--product-gap-small-mobile);
+    }
+
+    .kido-product-info {
+        padding: 9px 8px;
+    }
+
+    .kido-product-description {
+        font-size: 11px;
+        min-height: 55px;
+    }
+
+    .kido-sort select {
+        max-width: 125px;
+    }
+}
+
+
+/* =========================================================
+   26. ACCESSIBILITY — REDUCED MOTION
+   ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
     *,

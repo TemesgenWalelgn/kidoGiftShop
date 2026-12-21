@@ -1,3 +1,4 @@
+
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -28,15 +29,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeScript = `
-    try {
-      const cachedTheme = localStorage.getItem('kido_event_theme');
-      if (cachedTheme && cachedTheme !== 'none') {
-        document.documentElement.className += ' theme-' + cachedTheme;
-      }
-    } catch (e) {}
-  `;
-
   return (
     <html
       lang="en"
@@ -44,6 +36,14 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Google AdSense */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9146216681678274"
+          crossOrigin="anonymous"
+        />
+
+        {/* Preserve saved seasonal theme */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -57,6 +57,7 @@ export default function RootLayout({
           }}
         />
       </head>
+
       <body className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
         <main className="flex-grow w-full">
           {children}

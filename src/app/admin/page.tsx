@@ -1,5 +1,8 @@
 "use client";
 
+
+import "./admin.css";
+import "./event-theme.css";
 import { useState, useEffect } from "react";
 import { siteConfig } from "@/config/site";
 import { db, auth } from "@/lib/firebase";
@@ -19,7 +22,13 @@ import {
   setDoc
 } from "firebase/firestore";
 import { CldUploadWidget } from "next-cloudinary";
-import { Pencil, Trash2, Eye, EyeOff, Settings, Users, ShoppingCart, TrendingUp } from "lucide-react";
+import { Pencil, Trash2, Eye, EyeOff, Settings, Users, ShoppingCart, TrendingUp, Sparkles, Plus, LogOut, Package, Copy, ArrowUpRight, ImagePlus } from "lucide-react";
+
+
+// Must match the storage prefix used by UserPage and config/site.ts.
+const STORAGE_PREFIX =
+  (siteConfig as typeof siteConfig & { storagePrefix?: string }).storagePrefix ||
+  "kido";
 
 interface Product {
   id: string;
@@ -45,6 +54,24 @@ interface TempSubCategory {
 export default function AdminDashboard() {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Keep the admin theme aligned with the storefront preference.
+  useEffect(() => {
+    const darkModeKey = `${STORAGE_PREFIX}_dark_mode`;
+    const syncTheme = () => {
+      setIsDarkMode(localStorage.getItem(darkModeKey) === "true");
+    };
+
+    syncTheme();
+    window.addEventListener("storage", syncTheme);
+    window.addEventListener("kido-theme-change", syncTheme);
+
+    return () => {
+      window.removeEventListener("storage", syncTheme);
+      window.removeEventListener("kido-theme-change", syncTheme);
+    };
+  }, []);
 
   const [activeTab, setActiveTab] = useState("surprise");
   const [activeSub, setActiveSub] = useState("all");
@@ -59,6 +86,7 @@ export default function AdminDashboard() {
   // Temporary Subcategory Configuration State
   const [tempSubCategories, setTempSubCategories] = useState<TempSubCategory[]>([]);
   const [showConfigModal, setShowConfigModal] = useState(false);
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [editingTempId, setEditingTempId] = useState<string | null>(null);
 
   // ===== EVENT THEME STATE (Hydration-Safe) =====
@@ -103,8 +131,8 @@ export default function AdminDashboard() {
 
   // Sync cache immediately on client mount
   useEffect(() => {
-    const cachedTheme = localStorage.getItem("kido_theme_name");
-    const cachedEnabled = localStorage.getItem("kido_theme_enabled");
+    const cachedTheme = localStorage.getItem(`${STORAGE_PREFIX}_theme_name`);
+    const cachedEnabled = localStorage.getItem(`${STORAGE_PREFIX}_theme_enabled`);
     if (cachedTheme) setEventTheme(cachedTheme);
     if (cachedEnabled !== null) setEventEnabled(cachedEnabled === "true");
   }, []);
@@ -184,8 +212,8 @@ export default function AdminDashboard() {
         setEventParticles(data.particles === true);
 
         if (typeof window !== "undefined") {
-          localStorage.setItem("kido_theme_name", data.event || "none");
-          localStorage.setItem("kido_theme_enabled", data.enabled === true ? "true" : "false");
+          localStorage.setItem(`${STORAGE_PREFIX}_theme_name`, data.event || "none");
+          localStorage.setItem(`${STORAGE_PREFIX}_theme_enabled`, data.enabled === true ? "true" : "false");
         }
       },
       (error) => {
@@ -374,8 +402,8 @@ export default function AdminDashboard() {
       });
 
       if (typeof window !== "undefined") {
-        localStorage.setItem("kido_theme_name", eventTheme);
-        localStorage.setItem("kido_theme_enabled", eventEnabled ? "true" : "false");
+        localStorage.setItem(`${STORAGE_PREFIX}_theme_name`, eventTheme);
+        localStorage.setItem(`${STORAGE_PREFIX}_theme_enabled`, eventEnabled ? "true" : "false");
       }
 
     } catch (error) {
@@ -596,7 +624,7 @@ export default function AdminDashboard() {
   return (
     <div
       suppressHydrationWarning
-      className={`min-h-screen ${
+      className={`kido-store kido-admin admin-page min-h-screen ${isDarkMode ? "dark" : ""} ${
         eventEnabled && eventTheme !== "none"
           ? `theme-${eventTheme}`
           : ""
@@ -610,76 +638,152 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* ===== HEADER ===== */}
-      <header className="bg-[var(--brand-light)] border-b border-gray-200 shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-10 h-16 md:h-20 flex items-center justify-between">
-
-          <div className="flex flex-col">
-            <span className="text-lg md:text-2xl font-black text-[var(--brand-green)] tracking-tight">
-              Admin Portal
+      {/* ===== REFERENCE-INSPIRED ADMIN HEADER ===== */}
+      <header className="store-header admin-header sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/90 backdrop-blur-xl shadow-sm">
+        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 md:min-h-[78px]">
+          <a href="/" className="flex min-w-0 items-center gap-3" aria-label={`${siteConfig.name.en} storefront`}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)] text-[var(--brand-gold)] sm:h-12 sm:w-12">
+              <Sparkles size={21} />
             </span>
-
-            <span className="text-[10px] md:text-xs text-gray-500 font-medium hidden sm:block">
-              {siteConfig.name.en} Management
+            <span className="flex min-w-0 flex-col justify-center">
+              <span className="truncate text-base font-black tracking-tight text-[var(--text-primary)] sm:text-xl">
+                {siteConfig.name.en.split(" ")[0]} <span className="text-[var(--brand-gold)]">Admin</span>
+              </span>
+              <span className="mt-0.5 hidden truncate text-[10px] font-medium text-[var(--text-muted)] sm:block sm:text-xs">
+                Store management dashboard
+              </span>
             </span>
-          </div>
+          </a>
 
-          <div className="flex items-center gap-2">
-
+          <div className="admin-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
-              onClick={() => setShowEventPanel(!showEventPanel)}
-              className="px-3.5 py-2 bg-gray-100 text-gray-700 text-xs md:text-sm font-bold rounded-full hover:bg-gray-200 transition-all"
-            >
-              🎨 <span className="hidden sm:inline">Event Theme</span>
-            </button>
-
-            <button
-              onClick={() => {
-                resetTempForm();
-                setShowConfigModal(true);
-              }}
-              className="px-3.5 py-2 bg-gray-100 text-gray-700 text-xs md:text-sm font-bold rounded-full hover:bg-gray-200 transition-all flex items-center gap-1.5"
-              title="Configure Temporary Packages"
+              type="button"
+              onClick={() => setShowSettingsMenu(true)}
+              className="admin-header-action admin-settings-trigger"
+              title="Dashboard settings"
+              aria-label="Open dashboard settings"
             >
               <Settings size={16} />
-              <span className="hidden sm:inline">Temp Packages Setup</span>
+              <span>Settings</span>
             </button>
 
-            {!isAdding && (
-              <button
-                onClick={() => {
-                  setProduct(getInitialFormState());
-                  setIsAdding(true);
-                }}
-                className="px-4 py-2 bg-[var(--brand-green)] text-white text-xs md:text-sm font-bold rounded-full shadow-md hover:opacity-95 transition-all"
-              >
-                + Add New
+            {!isAdding ? (
+              <button type="button" onClick={() => { setProduct(getInitialFormState()); setIsAdding(true); }} className="admin-primary-button">
+                <Plus size={16} /><span className="hidden sm:inline">Add Package</span><span className="sm:hidden">Add</span>
+              </button>
+            ) : (
+              <button type="button" onClick={() => { setIsAdding(false); setEditingId(null); setProduct(getInitialFormState()); }} className="admin-header-action">
+                Back
               </button>
             )}
 
-            {isAdding && (
-              <button
-                onClick={() => {
-                  setIsAdding(false);
-                  setEditingId(null);
-                  setProduct(getInitialFormState());
-                }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 text-xs md:text-sm font-bold rounded-full hover:bg-gray-300 transition-all"
-              >
-                Back to Dashboard
-              </button>
-            )}
-
-            <button
-              onClick={() => signOut(auth)}
-              className="px-4 py-2 bg-red-50 text-red-600 text-xs md:text-sm font-bold rounded-full hover:bg-red-100 transition-all ml-1 md:ml-2"
-            >
-              Logout
+            <button type="button" onClick={() => signOut(auth)} className="admin-logout-button" title="Exit admin">
+              <LogOut size={15} /><span className="hidden sm:inline">Exit</span>
             </button>
-
           </div>
         </div>
       </header>
+
+      {/* ===== ADMIN NAVIGATION ===== */}
+      <nav className="admin-navigation relative z-30" aria-label="Admin navigation">
+        <div className="admin-navigation-inner mx-auto flex w-full max-w-7xl items-center justify-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-10">
+          <a href="#admin-overview" className="admin-navigation-link"><Users size={14} /><span>Overview</span></a>
+          <a href="#admin-inventory" className="admin-navigation-link"><Package size={14} /><span>Inventory</span></a>
+        </div>
+      </nav>
+
+      {/* ===== UNIFIED SETTINGS MENU ===== */}
+      {showSettingsMenu && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowSettingsMenu(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-settings-title"
+            className="admin-settings-panel w-full max-w-xl rounded-3xl border p-5 shadow-2xl sm:p-7"
+          >
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--admin-primary-soft)] text-[var(--admin-primary)]">
+                  <Settings size={19} />
+                </div>
+                <h2 id="admin-settings-title" className="text-xl font-black text-[var(--text-primary)] sm:text-2xl">Dashboard Settings</h2>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">Manage appearance, seasonal themes, effects, and store categories.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSettingsMenu(false)}
+                className="admin-settings-close"
+                aria-label="Close settings"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="admin-settings-row">
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold text-[var(--text-primary)]">Appearance</p>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">Switch between light and dark dashboard mode.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextMode = !isDarkMode;
+                    setIsDarkMode(nextMode);
+                    localStorage.setItem(`${STORAGE_PREFIX}_dark_mode`, String(nextMode));
+                    window.dispatchEvent(new Event("kido-theme-change"));
+                  }}
+                  className="admin-settings-action"
+                >
+                  {isDarkMode ? "☀ Light mode" : "☾ Dark mode"}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSettingsMenu(false);
+                  setShowEventPanel(true);
+                }}
+                className="admin-settings-row admin-settings-row-button"
+              >
+                <span className="admin-settings-icon"><Sparkles size={18} /></span>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block text-sm font-extrabold text-[var(--text-primary)]">Event Theme & Effects</span>
+                  <span className="mt-1 block text-xs text-[var(--text-muted)]">Seasonal theme, animations, and background particles.</span>
+                </span>
+                <span className="admin-settings-chevron">›</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  resetTempForm();
+                  setShowSettingsMenu(false);
+                  setShowConfigModal(true);
+                }}
+                className="admin-settings-row admin-settings-row-button"
+              >
+                <span className="admin-settings-icon"><Package size={18} /></span>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block text-sm font-extrabold text-[var(--text-primary)]">Temporary Categories</span>
+                  <span className="mt-1 block text-xs text-[var(--text-muted)]">Create, edit, enable, or remove temporary package categories.</span>
+                </span>
+                <span className="admin-settings-chevron">›</span>
+              </button>
+            </div>
+
+            <p className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-[10px] text-[var(--text-muted)]">
+              Settings are applied to the existing storefront configuration.
+            </p>
+          </section>
+        </div>
+      )}
 
       {/* ===== EVENT THEME PANEL ===== */}
       {showEventPanel && (
@@ -1115,119 +1219,108 @@ export default function AdminDashboard() {
       )}
 
       {/* ===== MAIN CONTENT AREA ===== */}
-      <main className="flex-grow p-4 md:p-6 lg:p-10 max-w-7xl mx-auto w-full">
-
-        {/* ===== PRIVATE ADMIN ANALYTICS CARDS ===== */}
+      <main id="admin-inventory" className="admin-main relative z-[2] mx-auto w-full max-w-7xl flex-grow px-4 pb-16 pt-7 sm:px-6 sm:pt-9 lg:px-10 scroll-mt-36">
         {!isAdding && (
-          <div className="grid grid-cols-3 gap-3 md:gap-6 mb-8">
-            <div className="bg-white border border-gray-200/80 rounded-2xl md:rounded-3xl p-3.5 md:p-5 shadow-sm flex flex-col justify-between">
-              <div className="flex items-center justify-between text-gray-400 mb-1">
-                <span className="text-[10px] md:text-xs font-bold uppercase tracking-wider">Store Visits</span>
-                <Users size={16} className="text-[var(--brand-green)]" />
+          <>
+            {/* PAGE INTRO */}
+            <div className="mb-7 md:mb-9">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand-gold)] md:text-xs">Welcome back</p>
+                  <h1 className="text-2xl font-black tracking-tight text-[var(--text-primary)] md:text-4xl">Dashboard</h1>
+                  <p className="mt-2 text-xs text-[var(--text-muted)] md:text-sm">Monitor your store and manage your packages.</p>
+                </div>
+                <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-bold text-[var(--brand-gold)] transition-opacity hover:opacity-75">
+                  View Storefront <ArrowUpRight size={15} />
+                </a>
               </div>
-              <span className="text-xl md:text-3xl font-black text-gray-900">
-                {analytics.totalPageViews.toLocaleString()}
-              </span>
             </div>
 
-            <div className="bg-white border border-gray-200/80 rounded-2xl md:rounded-3xl p-3.5 md:p-5 shadow-sm flex flex-col justify-between">
-              <div className="flex items-center justify-between text-gray-400 mb-1">
-                <span className="text-[10px] md:text-xs font-bold uppercase tracking-wider">Orders Initiated</span>
-                <ShoppingCart size={16} className="text-[var(--event-primary)]" />
+            {/* ANALYTICS */}
+            <div id="admin-overview" className="admin-stats-grid mb-9 grid grid-cols-1 gap-3 scroll-mt-36 sm:grid-cols-3 md:gap-5">
+              <div className="admin-stat-card rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-sm md:p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--surface-secondary)] text-[var(--brand-gold)]"><Users size={19} /></span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Store traffic</span>
+                </div>
+                <p className="text-xs font-semibold text-[var(--text-muted)]">Store Visits</p>
+                <p className="mt-1 text-2xl font-black tabular-nums text-[var(--text-primary)] md:text-3xl">{analytics.totalPageViews.toLocaleString()}</p>
               </div>
-              <span className="text-xl md:text-3xl font-black text-[var(--event-primary)]">
-                {analytics.totalOrdersClicked.toLocaleString()}
-              </span>
-            </div>
 
-            <div className="bg-white border border-gray-200/80 rounded-2xl md:rounded-3xl p-3.5 md:p-5 shadow-sm flex flex-col justify-between">
-              <div className="flex items-center justify-between text-gray-400 mb-1">
-                <span className="text-[10px] md:text-xs font-bold uppercase tracking-wider">Conversion</span>
-                <TrendingUp size={16} className="text-emerald-500" />
+              <div className="admin-stat-card rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-sm md:p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--surface-secondary)] text-[var(--brand-gold)]"><ShoppingCart size={19} /></span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Customer interest</span>
+                </div>
+                <p className="text-xs font-semibold text-[var(--text-muted)]">Orders Initiated</p>
+                <p className="mt-1 text-2xl font-black tabular-nums text-[var(--brand-gold)] md:text-3xl">{analytics.totalOrdersClicked.toLocaleString()}</p>
               </div>
-              <span className="text-xl md:text-3xl font-black text-emerald-600">
-                {conversionRate}%
-              </span>
+
+              <div className="admin-stat-card rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-sm md:p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400"><TrendingUp size={19} /></span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Engagement</span>
+                </div>
+                <p className="text-xs font-semibold text-[var(--text-muted)]">Conversion</p>
+                <p className="mt-1 text-2xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 md:text-3xl">{conversionRate}%</p>
+              </div>
             </div>
-          </div>
+          </>
         )}
 
-        <div className="text-center mb-6">
-          <h1 className="text-2xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-green)]">
-            Manage Inventory
-          </h1>
-        </div>
-
-        {/* Compact Tab Switcher */}
-        <div className="flex justify-center gap-1.5 md:gap-3 mb-6 overflow-x-auto py-1">
-
-          {[
-            { id: "surprise", label: "Surprise" },
-            { id: "flower", label: "Flowers" },
-            { id: "decoration", label: "Decoration" }
-          ].map((tab, index) => (
-            <button
-              key={`${tab.id}-${index}`}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 md:px-6 py-2 rounded-full font-bold transition-all duration-300 border text-xs md:text-base whitespace-nowrap ${
-                activeTab === tab.id
-                  ? "bg-[var(--brand-green)] text-white border-[var(--brand-green)] shadow-md"
-                  : "bg-[var(--brand-light)] text-[var(--brand-green)] border-[var(--brand-green)] hover:bg-[var(--soft-green)]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-
-        </div>
-
-        {/* Subcategories Horizontal Scroll */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-center gap-3 mb-8">
-          <div className="flex justify-start md:justify-center overflow-x-auto gap-2 pb-2 scrollbar-none">
-            {getSubCategories().map((sub, index) => {
-              const temp = tempSubCategories.find((item) => item.id === sub);
-              const isTemp = !!temp;
-
-              return (
-                <button
-                  key={`${sub}-${index}`}
-                  draggable
-                  onDragStart={() => setDraggedSub(sub)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => handleSubDrop(sub)}
-                  onClick={() => setActiveSub(sub)}
-                  title="Drag to change position"
-                  className={`px-3.5 py-1.5 rounded-xl text-xs md:text-sm font-semibold transition-all whitespace-nowrap flex-shrink-0 cursor-grab active:cursor-grabbing ${
-                    activeSub === sub
-                      ? "bg-[var(--text-dark)] text-white shadow-sm"
-                      : isTemp
-                      ? "bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200"
-                      : "bg-[var(--brand-light)] text-gray-500 border border-gray-200 hover:bg-gray-100"
-                  }`}
-                >
-                  {isTemp
-                    ? (temp?.name?.en || temp?.name?.am || "Special").toUpperCase()
-                    : sub.toUpperCase()}
-                </button>
-              );
-            })}
+        {/* INVENTORY HEADING */}
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--brand-gold)] md:text-xs">{isAdding ? "Package editor" : "Your catalog"}</p>
+            <h2 className="text-xl font-black text-[var(--text-primary)] md:text-2xl">{isAdding ? `${editingId ? "Edit" : "Add"} ${activeTab.toUpperCase()}` : "Manage Inventory"}</h2>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">{isAdding ? "Enter package details and upload its images." : "Choose a collection to manage its packages."}</p>
           </div>
-
-          <select
-            value={sortOption}
-            onChange={(e) => {
-              setSortOption(e.target.value);
-              setProducts((prev) => sortProductList(prev));
-            }}
-            className="self-center px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-600 outline-none"
-            title="Sort package list"
-          >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="priceLow">Price: Low to High</option>
-            <option value="priceHigh">Price: High to Low</option>
-          </select>
+          {!isAdding && <div className="text-xs font-semibold text-[var(--text-muted)]">{products.length} {products.length === 1 ? "package" : "packages"} shown</div>}
         </div>
+
+        {!isAdding && (
+          <>
+            {/* CATEGORY TABS */}
+            <div className="admin-tabs mb-4 flex gap-2 overflow-x-auto py-1 scrollbar-none">
+              {[
+                { id: "surprise", label: "Surprise" },
+                { id: "flower", label: "Flowers" },
+                { id: "decoration", label: "Decoration" }
+              ].map((tab) => (
+                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`admin-tab-pill flex-shrink-0 ${activeTab === tab.id ? "is-active" : ""}`}>
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* SUBCATEGORY + SORT */}
+            <div className="admin-subcategory-toolbar mb-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 shadow-sm md:p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="hidden flex-shrink-0 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] sm:block">Filter:</span>
+                  <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 scrollbar-none lg:pb-0">
+                    {getSubCategories().map((sub) => {
+                      const temp = tempSubCategories.find((item) => item.id === sub);
+                      const isTemp = !!temp;
+                      const label = isTemp ? (temp?.name?.en || temp?.name?.am || "Special") : sub === "all" ? "All" : sub;
+                      return (
+                        <button key={sub} draggable onDragStart={() => setDraggedSub(sub)} onDragOver={(e) => e.preventDefault()} onDrop={() => handleSubDrop(sub)} onClick={() => setActiveSub(sub)} title="Drag to change position" className={`admin-subcategory-pill flex-shrink-0 ${activeSub === sub ? "is-active" : isTemp ? "is-temporary" : ""}`}>
+                          {label === "all" ? "All" : label.replace(/\b\w/g, (char) => char.toUpperCase())}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <select value={sortOption} onChange={(e) => { setSortOption(e.target.value); setProducts((prev) => sortProductList(prev)); }} className="admin-sort-control w-full self-start rounded-full border border-[var(--border-subtle)] bg-[var(--surface-secondary)] px-4 py-2.5 text-xs font-bold text-[var(--text-secondary)] outline-none focus:border-[var(--brand-gold)] lg:w-auto lg:self-auto" title="Sort package list">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="priceLow">Price: Low to High</option>
+                  <option value="priceHigh">Price: High to Low</option>
+                </select>
+              </div>
+            </div>
+          </>
+        )}
 
         {isAdding ? (
 
@@ -1265,7 +1358,7 @@ export default function AdminDashboard() {
               fetchProducts();
               setLoading(false);
             }}
-            className="max-w-xl mx-auto bg-[var(--brand-light)] p-6 md:p-8 rounded-3xl shadow-xl border border-gray-100"
+            className="admin-form max-w-xl mx-auto bg-[var(--brand-light)] p-6 md:p-8 rounded-3xl shadow-xl border border-gray-100"
           >
 
             <h2 className="text-xl md:text-2xl font-bold mb-6 text-[var(--text-dark)]">
@@ -1457,118 +1550,53 @@ export default function AdminDashboard() {
 
         ) : (
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-
-            {products.map((p, index) => (
-
-              <div
-                key={`${p.id}-${index}`}
-                className={`theme-card bg-[var(--brand-light)] rounded-3xl p-3 md:p-4 shadow-sm border border-gray-100 flex flex-row items-stretch gap-4 transition-all ${
-                  p.visible === false ? "opacity-50" : ""
-                } ${eventAnimation ? "theme-animate" : ""}`}
-              >
-
-                <div className="w-[50%] aspect-[1/1] overflow-hidden rounded-2xl flex-shrink-0 relative">
-
-                  <img
-                    src={p.images[0]}
-                    className="w-full h-full object-cover"
-                    alt={`Package ${index + 1}`}
-                  />
-
-                  <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-md">
-
-                    <span className="text-[10px] text-white font-bold uppercase">
-                      {tempSubCategories.find(
-                        (item) => item.id === p.subCategory
-                      )?.name?.en || p.subCategory}
-                    </span>
-
-                  </div>
-
-                </div>
-
-                <div className="w-[50%] flex flex-col justify-between py-1">
-
-                  <div>
-
-                    <div className="flex items-center justify-between mb-1">
-
-                      <span className="text-[10px] md:text-xs font-black text-gray-400 uppercase tracking-widest">
-                        Pkg {index + 1}
-                      </span>
-
-                    </div>
-
-                    <p className="text-lg md:text-xl font-black text-[var(--event-primary)] mb-1">
-                      {Number(p.price).toLocaleString()} ETB
-                    </p>
-
-                    <p className="text-[11px] text-gray-500 line-clamp-3 italic mb-2">
-                      {p.description.en || p.description.am}
-                    </p>
-
-                  </div>
-
-                  <div className="flex items-center justify-between gap-1 pt-2 border-t border-gray-100">
-
-                    <button
-                      onClick={() =>
-                        toggleVisibility(p.id, p.visible)
-                      }
-                      className={`p-2 rounded-xl text-xs flex items-center justify-center transition-colors ${
-                        p.visible === false
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                      }`}
-                      title="Toggle Visibility"
-                    >
-                      {p.visible === false ? (
-                        <EyeOff size={14} />
-                      ) : (
-                        <Eye size={14} />
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => handleEdit(p)}
-                      className="p-2 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 transition-colors"
-                      title="Edit Product"
-                    >
-                      <Pencil size={14} />
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setCopyingProduct(p);
-                        setCopyTargetSub("");
-                      }}
-                      className="p-2 bg-purple-50 text-purple-600 rounded-xl hover:bg-purple-100 transition-colors"
-                      title="Duplicate Product"
-                    >
-                      📋
-                    </button>
-
-                    <button
-                      onClick={() => handleDelete(p.id)}
-                      className="p-2 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-colors"
-                      title="Delete Product"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-
-                  </div>
-                </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
+            {products.length === 0 ? (
+              <div className="col-span-full rounded-[26px] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-5 py-16 text-center">
+                <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-secondary)] text-[var(--brand-gold)]"><Package size={25} /></span>
+                <h3 className="text-base font-bold text-[var(--text-primary)]">No packages found</h3>
+                <p className="mt-2 text-xs text-[var(--text-muted)]">There are no packages in this category yet.</p>
+                <button onClick={() => { setProduct(getInitialFormState()); setIsAdding(true); }} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--brand-gold)] px-5 py-2.5 text-xs font-bold text-[var(--text-on-gold)]"><Plus size={15} />Add Package</button>
               </div>
-            ))}
+            ) : products.map((p, index) => {
+              const sub = tempSubCategories.find((item) => item.id === p.subCategory);
+              const categoryLabel = sub?.name?.en || sub?.name?.am || p.subCategory || "Uncategorized";
+              const titlePrefix = p.type === "flower" ? "FLW" : p.type === "decoration" ? "DEC" : "PKG";
 
+              return (
+                <article key={p.id} className={`admin-product-card theme-card group overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md md:rounded-[26px] ${p.visible === false ? "opacity-60" : ""} ${eventAnimation ? "theme-animate" : ""}`}>
+                  <div className="relative aspect-[4/4.2] overflow-hidden bg-[var(--surface-secondary)]">
+                    {p.images?.[0] ? <img src={p.images[0]} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" alt={`Package ${index + 1}`} /> : <div className="flex h-full w-full items-center justify-center text-[var(--text-muted)]"><ImagePlus size={28} /></div>}
+                    <div className="absolute left-2.5 right-2.5 top-2.5 flex items-start justify-between gap-2">
+                      <span className="max-w-[80%] truncate rounded-full border border-white/25 bg-[#2f794e] px-2.5 py-1.5 text-[9px] font-bold text-white shadow-md backdrop-blur-md md:text-[10px]">{categoryLabel}</span>
+                      {p.visible === false && <span className="rounded-full bg-red-600/90 px-2 py-1.5 text-[9px] font-bold text-white">Hidden</span>}
+                    </div>
+                  </div>
+
+                  <div className="p-3 sm:p-4">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-[var(--text-muted)] md:text-[10px]">{titlePrefix} {index + 1}</span>
+                      <span className="text-[9px] font-semibold text-[var(--text-muted)]">{p.images?.length || 0} {p.images?.length === 1 ? "image" : "images"}</span>
+                    </div>
+                    {p.type !== "decoration" && <p className="mb-2 text-base font-black text-[var(--brand-gold)] md:text-lg">{Number(p.price).toLocaleString()} <span className="text-[10px] font-bold md:text-xs">ETB</span></p>}
+                    <p className="min-h-[42px] line-clamp-3 text-[10px] leading-relaxed text-[var(--text-secondary)] sm:text-xs">{p.description?.am || p.description?.en || "መግለጫ የለም"}</p>
+                    <div className="mt-3 grid grid-cols-4 gap-1.5 border-t border-[var(--border-subtle)] pt-3">
+                      <button onClick={() => toggleVisibility(p.id, p.visible)} className={`flex h-9 items-center justify-center rounded-xl transition-all ${p.visible === false ? "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400" : "bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--brand-gold)]"}`} title="Toggle visibility">{p.visible === false ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+                      <button onClick={() => handleEdit(p)} className="flex h-9 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--text-secondary)] transition-all hover:text-[var(--brand-gold)]" title="Edit package"><Pencil size={15} /></button>
+                      <button onClick={() => { setCopyingProduct(p); setCopyTargetSub(""); }} className="flex h-9 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--text-secondary)] transition-all hover:text-[var(--brand-gold)]" title="Duplicate package"><Copy size={15} /></button>
+                      <button onClick={() => handleDelete(p.id)} className="flex h-9 items-center justify-center rounded-xl bg-red-50 text-red-600 transition-all hover:bg-red-100 dark:bg-red-950/30 dark:text-red-400" title="Delete package"><Trash2 size={15} /></button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
 
       </main>
 
       {/* ===== CLASSIC FOOTER ===== */}
-      <footer className="bg-[var(--text-dark)] text-white mt-12 py-8 px-4 md:px-6 lg:px-10 border-t border-gray-800">
+      <footer className="admin-footer mt-12 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-8 text-[var(--text-secondary)] md:px-6 lg:px-10">
 
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
 

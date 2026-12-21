@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { siteConfig } from "@/config/site";
 import { db } from "@/lib/firebase";
 import {
@@ -15,9 +16,11 @@ import {
 
 interface Product {
   id: string;
+  title?: string;
   price: number | string;
-  description: { am: string; en: string; om: string };
+  description: { am?: string; en?: string; om?: string };
   images: string[];
+  imageUrl?: string;
   type: string;
   subCategory: string;
   flowerCount?: string | number;
@@ -30,230 +33,308 @@ interface TempSubCategory {
   type: string;
   enabled: boolean;
   order?: number;
-  name: { am: string; en: string; om: string };
+  name: { am?: string; en?: string; om?: string };
+}
+
+type Language = "am" | "en" | "om";
+
+const translations = {
+  am: {
+    collectionTitle: "የአማራጮቻችንን ይመልከቱ",
+    collectionSubtitle: "ለልዩ ጊዜዎችዎ የተዘጋጁ ውብ ስጦታዎች",
+    orderButton: "አሁኑኑ ይዘዙ",
+    orderSuccess: "ትዕዛዝ ተልኳል!",
+    footerContact: "እኛን ለማግኘት",
+    footerRights: "መብቱ በህግ የተጠበቀ ነው።",
+    all: "ሁሉም",
+    sort: "ደርድር",
+    lowHigh: "ዋጋ: ከዝቅተኛ ወደ ከፍተኛ",
+    highLow: "ዋጋ: ከፍተኛ ወደ ዝቅተኛ",
+    newest: "አዲስ መጀመሪያ",
+    oldest: "አሮጌ መጀመሪያ",
+    items: "ዕቃዎች",
+    loading: "እየተጫነ ነው...",
+    emptyTitle: "በዚህ ምድብ ውስጥ ምንም ዕቃ የለም",
+    emptyText: "እባክዎ ሌላ ምድብ ይምረጡ።",
+    viewDetails: "ዝርዝር ይመልከቱ",
+    photos: "ፎቶዎች",
+    packagePrice: "የፓኬጁ ዋጋ",
+    included: "የፓኬጁ ይዘት",
+    noImage: "ምስል አልተገኘም",
+    orderHint: "ትዕዛዝዎን በቴሌግራም ያስተላልፉ",
+    heroButton: "አማራጮችን ይመልከቱ",
+    orderPhrases: {
+      surprise: "ዌብሳይታችሁ ላይ ካየሁት አስገራሚ ፓኬጅ ውስጥ ይሄንን ማዘዝ እፈልጋለው",
+      flower: "ዌብሳይታችሁ ላይ ካየሁት የአበባ እቅፍ ውስጥ ይሄንን ማዘዝ እፈልጋለው",
+      decoration: "ዌብሳይታችሁ ላይ ካየሁት የዲኮር ውስጥ ይሄንን ማዘዝ እፈልጋለው",
+      default: "ዌብሳይታችሁ ላይ ካየሁት ፓኬጅ ውስጥ ይሄንን ማዘዝ እፈልጋለው"
+    },
+    callToAction: "አመሰግናለው",
+    tabs: {
+      surprise: "የሰርፕራይዝ ጥቅል",
+      flower: "አበቦች",
+      decoration: "የዲኮር ስራ"
+    },
+    subs: {
+      flower: {
+        all: "ሁሉም",
+        wedding: "ሰርግ",
+        shimigilina: "ሽምግልና",
+        birthday: "ልደት",
+        anniversery: "አንቨርሰሪ በዓል",
+        graduation: "ምረቃ"
+      },
+      decoration: {
+        all: "ሁሉም",
+        birthday: "ልደት",
+        shimigilina: "ሽምግልና",
+        nika: "ኒካህ",
+        wedding: "ሰርግ",
+        babtaizm: "ጥምቀት",
+        graduation: "ምረቃ"
+      },
+      surprise: {
+        all: "ሁሉም",
+        men: "ለወንዶች",
+        women: "ለሴቶች",
+        children: "ለህፃናት",
+        father: "ለአባት",
+        mother: "ለእናት",
+        "new born": "ለአራስ"
+      }
+    }
+  },
+
+  en: {
+    collectionTitle: "Explore Our Collection",
+    collectionSubtitle: "Thoughtfully prepared gifts for your special moments",
+    orderButton: "Order Now",
+    orderSuccess: "Opening Telegram...",
+    footerContact: "Contact Us",
+    footerRights: "All rights reserved.",
+    all: "All",
+    sort: "Sort",
+    lowHigh: "Price: low to high",
+    highLow: "Price: high to low",
+    newest: "Newest first",
+    oldest: "Oldest first",
+    items: "items",
+    loading: "Loading collection...",
+    emptyTitle: "No items found in this category",
+    emptyText: "Please try another category.",
+    viewDetails: "View details",
+    photos: "photos",
+    packagePrice: "Package price",
+    included: "What's included",
+    noImage: "No image available",
+    orderHint: "Place your order directly through Telegram",
+    heroButton: "Explore Packages",
+    orderPhrases: {
+      surprise: "Hello, I would like to order this surprise package from your website:",
+      flower: "Hello, I would like to order this flower bouquet from your website:",
+      decoration: "Hello, I would like to order this decoration package from your website:",
+      default: "Hello, I would like to order this package from your website:"
+    },
+    callToAction: "Thank you",
+    tabs: {
+      surprise: "Surprise Packages",
+      flower: "Flowers",
+      decoration: "Event Decoration"
+    },
+    subs: {
+      flower: {
+        all: "All",
+        wedding: "Wedding",
+        shimigilina: "Engagement",
+        birthday: "Birthday",
+        anniversery: "Anniversary",
+        graduation: "Graduation"
+      },
+      decoration: {
+        all: "All",
+        birthday: "Birthday",
+        shimigilina: "Engagement",
+        nika: "Nika",
+        wedding: "Wedding",
+        babtaizm: "Baptism",
+        graduation: "Graduation"
+      },
+      surprise: {
+        all: "All",
+        men: "For Men",
+        women: "For Women",
+        children: "For Children",
+        father: "For Father",
+        mother: "For Mother",
+        "new born": "New Born"
+      }
+    }
+  },
+
+  om: {
+    collectionTitle: "Walitti Qabama Keenya",
+    collectionSubtitle: "Kennaawwan addaa yeroo keessan gammachiisan",
+    orderButton: "Ajajaa",
+    orderSuccess: "Telegram banamaa jira...",
+    footerContact: "Nu Quunnamaa",
+    footerRights: "Mirgi hunduu eegamaadha.",
+    all: "Hunda",
+    sort: "Tartiibessi",
+    lowHigh: "Gatii: xiqqaa irraa guddaatti",
+    highLow: "Gatii: guddaa irraa xiqqaatti",
+    newest: "Haaraa dursee",
+    oldest: "Moofaa dursee",
+    items: "wantoota",
+    loading: "Walitti qabama fe'aa jira...",
+    emptyTitle: "Ramaddii kana keessatti wanti hin jiru",
+    emptyText: "Maaloo ramaddii biraa filadhaa.",
+    viewDetails: "Bal'ina ilaali",
+    photos: "suuraa",
+    packagePrice: "Gatii paakajii",
+    included: "Wantoota paakajii keessa jiran",
+    noImage: "Suuraan hin jiru",
+    orderHint: "Ajaja keessan Telegram irratti ergaa",
+    heroButton: "Paakajii Ilaalaa",
+    orderPhrases: {
+      surprise: "Marsariitii keessan irraa paakajeetii dinqisiisaa kana ajajuu barbaada:",
+      flower: "Marsariitii keessan irraa abaaboo kana ajajuu barbaada:",
+      decoration: "Marsariitii keessan irraa paakajeetii miidhaginaa kana ajajuu barbaada:",
+      default: "Marsariitii keessan irraa kana ajajuu barbaada:"
+    },
+    callToAction: "Galatoomaa",
+    tabs: {
+      surprise: "Paakajii Kennaa",
+      flower: "Abaaboo",
+      decoration: "Miidhagina"
+    },
+    subs: {
+      flower: {
+        all: "Hunda",
+        wedding: "Guyyaa Gaa'elaa",
+        shimigilina: "Kadhannaa",
+        birthday: "Guyyaa Dhalootaa",
+        anniversery: "Ayyaana Waggaa",
+        graduation: "Eebbifa"
+      },
+      decoration: {
+        all: "Hunda",
+        birthday: "Guyyaa Dhalootaa",
+        shimigilina: "Kadhannaa",
+        nika: "Nika",
+        wedding: "Guyyaa Gaa'elaa",
+        babtaizm: "Cuuphaa",
+        graduation: "Eebbifa"
+      },
+      surprise: {
+        all: "Hunda",
+        men: "Dhiira",
+        women: "Dubara",
+        children: "Ijoollee",
+        father: "Abbaa",
+        mother: "Haadha",
+        "new born": "Mucaa Haaraa"
+      }
+    }
+  }
+};
+
+const DEFAULT_SUBCATEGORIES: Record<string, string[]> = {
+  flower: ["all", "wedding", "shimigilina", "birthday", "anniversery", "graduation"],
+  decoration: ["all", "birthday", "shimigilina", "nika", "wedding", "babtaizm", "graduation"],
+  surprise: ["all", "men", "women", "children", "father", "mother", "new born"]
+};
+
+function getProductImages(data: any): string[] {
+  const images = Array.isArray(data.images)
+    ? data.images.filter((image: unknown) => typeof image === "string" && image.trim())
+    : [];
+
+  if (images.length) return images;
+
+  return typeof data.imageUrl === "string" && data.imageUrl.trim()
+    ? [data.imageUrl]
+    : [];
+}
+
+function formatPrice(price: number | string) {
+  const value = Number(price);
+  return Number.isFinite(value) ? value.toLocaleString() : String(price);
+}
+
+function isDecoration(type: string) {
+  return type === "decoration" || type === "decor";
 }
 
 export default function UserPage() {
-  const [lang, setLang] = useState<"am" | "en" | "om">("am");
+  const [lang, setLang] = useState<Language>("am");
   const [activeTab, setActiveTab] = useState("surprise");
   const [activeSub, setActiveSub] = useState("all");
 
-  // Track if the user manually clicked a subcategory
   const [userManuallySelected, setUserManuallySelected] = useState(false);
-
   const [products, setProducts] = useState<Product[]>([]);
   const [tempSubs, setTempSubs] = useState<TempSubCategory[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [isDataLoading, setIsDataLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  // ===== EVENT THEME STATE (Hydration-Safe) =====
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [eventTheme, setEventTheme] = useState("none");
   const [eventEnabled, setEventEnabled] = useState(false);
   const [eventAnimation, setEventAnimation] = useState(true);
   const [eventParticles, setEventParticles] = useState(false);
 
-  // ===== TRACK USER PAGE VIEW (1 Count Per Browser Session) =====
-  useEffect(() => {
-    const hasVisitedSession = sessionStorage.getItem("kido_visited_session");
-    if (!hasVisitedSession) {
-      const analyticsRef = doc(db, "analytics", "overview");
-      setDoc(
-        analyticsRef,
-        {
-          totalPageViews: increment(1)
-        },
-        { merge: true }
-      ).catch((err) => console.error("Error recording page view:", err));
+  const [subCategoryOrder, setSubCategoryOrder] = useState<Record<string, string[]>>({});
+  const [sortOption, setSortOption] = useState("priceLow");
 
-      sessionStorage.setItem("kido_visited_session", "true");
-    }
-  }, []);
+  const t = translations[lang];
 
-  // Sync cache immediately on client mount
+  // Theme preferences
   useEffect(() => {
+    const cachedDark = localStorage.getItem("kido_dark_mode");
+    if (cachedDark !== null) setIsDarkMode(cachedDark === "true");
+
     const cachedTheme = localStorage.getItem("kido_theme_name");
     const cachedEnabled = localStorage.getItem("kido_theme_enabled");
+
     if (cachedTheme) setEventTheme(cachedTheme);
     if (cachedEnabled !== null) setEventEnabled(cachedEnabled === "true");
   }, []);
 
-  // ===== PACKAGE / SUBCATEGORY MANAGEMENT =====
-  const [subCategoryOrder, setSubCategoryOrder] = useState<Record<string, string[]>>({});
-  const [sortOption, setSortOption] = useState("priceLow");
-
-  const translations = {
-    am: {
-      brandName: siteConfig.name.am,
-      tagline: siteConfig.tagline.am,
-      footerAbout: siteConfig.about.am,
-      collectionTitle: "የአማራጮቻችንን ይመልከቱ",
-      orderButton: "አሁኑኑ ይዘዙ",
-      orderSuccess: "ትዕዛዝ ተልኳል! ✅",
-      footerContact: "እኛን ለማግኘት",
-      location: siteConfig.locationName.am,
-      footerRights: "መብቱ በህግ የተጠበቀ ነው።",
-      tabs: {
-        surprise: "የሰርፕራይዝ ጥቅል",
-        flower: "አበቦች",
-        decoration: "የዲኮር ስራ"
-      },
-      subs: {
-        flower: {
-          all: "ሁሉም",
-          wedding: "ሰርግ",
-          shimigilina: "ሽምግልና",
-          birthday: "ልደት",
-          anniversery: "አንቨርሰሪ በዓል",
-          graduation: "ምረቃ"
-        },
-        decoration: {
-          all: "ሁሉም",
-          birthday: "ልደት",
-          shimigilina: "ሽምግልና",
-          nika: "ኒካህ",
-          wedding: "ሰርግ",
-          babtaizm: "ጥምቀት",
-          graduation: "ምረቃ"
-        },
-        surprise: {
-          all: "ሁሉም",
-          men: "ለወንዶች",
-          women: "ለሴቶች",
-          children: "ለህፃናት",
-          father: "ለአባት",
-          mother: "ለእናት",
-          "new born": "ለአራስ"
-        }
-      },
-      orderPhrases: {
-        surprise: "ዌብሳይታችሁ ላይ ካየሁት አስገራሚ ፓኬጅ ውስጥ ይሄንን ማዘዝ እፈልጋለው",
-        flower: "ዌብሳይታችሁ ላይ ካየሁት የአበባ እቅፍ ውስጥ ይሄንን ማዘዝ እፈልጋለው",
-        decoration: "ዌብሳይታችሁ ላይ ካየሁት የዲኮር ውስጥ ይሄንን ማዘዝ እፈልጋለው",
-        default: "ዌብሳይታችሁ ላይ ካየሁት ፓኬጅ ውስጥ ይሄንን ማዘዝ እፈልጋለው"
-      },
-      callToAction: "አመሰግናለው"
-    },
-
-    en: {
-      brandName: siteConfig.name.en,
-      tagline: siteConfig.tagline.en,
-      footerAbout: siteConfig.about.en,
-      collectionTitle: "Our Collection",
-      orderButton: "Order Now",
-      orderSuccess: "Order Sent! ✅",
-      footerContact: "Contact Us",
-      location: siteConfig.locationName.en,
-      footerRights: "All rights reserved.",
-      tabs: {
-        surprise: "Surprise pkg",
-        flower: "Flowers",
-        decoration: "Event Decor"
-      },
-      subs: {
-        flower: {
-          all: "All",
-          wedding: "For Wedding",
-          shimigilina: "For Engagement",
-          birthday: "For Birthday",
-          anniversery: "For Anniversary",
-          graduation: "For Graduation"
-        },
-        decoration: {
-          all: "All",
-          birthday: "For Birthday",
-          shimigilina: "For Engagement",
-          nika: "For Nika",
-          wedding: "For Wedding",
-          babtaizm: "For Baptism",
-          graduation: "For Graduation"
-        },
-        surprise: {
-          all: "All",
-          men: "For Men",
-          women: "For Women",
-          children: "For Children",
-          father: "For Father",
-          mother: "For Mother",
-          "new born": "New Born"
-        }
-      },
-      orderPhrases: {
-        surprise: "Hello, I would like to order this surprise package from your website:",
-        flower: "Hello, I would like to order this flower bouquet from your website:",
-        decoration: "Hello, I would like to order this decoration package from your website:",
-        default: "Hello, I would like to order this package from your website:"
-      },
-      callToAction: "Thank you"
-    },
-
-    om: {
-      brandName: siteConfig.name.om,
-      tagline: siteConfig.tagline.om,
-      footerAbout: siteConfig.about.om,
-      collectionTitle: "Walitti Qabama Keenya",
-      orderButton: "Ajajaa",
-      orderSuccess: "Ajajni Ergame! ✅",
-      footerContact: "Nu Quunnamaa",
-      location: siteConfig.locationName.om,
-      footerRights: "Mirgi hunduu eegamaadha.",
-      tabs: {
-        surprise: "surprisee",
-        flower: "Abaaboo",
-        decoration: "decoraa"
-      },
-      subs: {
-        flower: {
-          all: "Hunda",
-          wedding: "Guyyaa Gaa'elaa",
-          shimigilina: "Kadhannaa",
-          birthday: "Guyyaa Dhalootaa",
-          anniversery: "Ayyaana Waggaa",
-          graduation: "Eebbifa"
-        },
-        decoration: {
-          all: "Hunda",
-          birthday: "Guyyaa Dhalootaa",
-          shimigilina: "Kadhannaa",
-          nika: "Nika",
-          wedding: "Guyyaa Gaa'elaa",
-          babtaizm: "Cuuphaa",
-          graduation: "Eebbifa"
-        },
-        surprise: {
-          all: "Hunda",
-          men: "Dhiira",
-          women: "Dubara",
-          children: "Ijoollee",
-          father: "Abbaa",
-          mother: "Haadha",
-          "new born": "Mucaa Haarawa"
-        }
-      },
-      orderPhrases: {
-        surprise: "Marsariitii keessan irraa paakajeetii dinqisiisaa kana ajajuu barbaada:",
-        flower: "Marsariitii keessan irraa abaaboo kana ajajuu barbaada:",
-        decoration: "Marsariitii keessan irraa paakajeetii miidhaginaa kana ajajuu barbaada:",
-        default: "Marsariitii keessan irraa kana ajajuu barbaada:"
-      },
-      callToAction: "Galatoomaa"
-    }
+  const toggleDarkMode = () => {
+    setIsDarkMode(current => {
+      const next = !current;
+      localStorage.setItem("kido_dark_mode", String(next));
+      return next;
+    });
   };
 
-  // Load temporary categories in real time
+  // Page-view analytics: one count per browser session
+  useEffect(() => {
+    if (sessionStorage.getItem("kido_visited_session")) return;
+
+    setDoc(
+      doc(db, "analytics", "overview"),
+      { totalPageViews: increment(1) },
+      { merge: true }
+    ).catch(error => console.error("Page view analytics:", error));
+
+    sessionStorage.setItem("kido_visited_session", "true");
+  }, []);
+
+  // Temporary categories
   useEffect(() => {
     return onSnapshot(
       collection(db, "temporarySubCategories"),
       snapshot => {
-        const data = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
+        const data = snapshot.docs.map(item => ({
+          id: item.id,
+          ...item.data()
         } as TempSubCategory));
 
-        // Only store currently ENABLED temp subcategories
         setTempSubs(
           data
-            .filter(x => x.enabled)
+            .filter(item => item.enabled)
             .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
         );
       },
@@ -261,7 +342,7 @@ export default function UserPage() {
     );
   }, []);
 
-  // ===== LOAD EVENT THEME IN REAL TIME (SYNC CACHE) =====
+  // Event theme
   useEffect(() => {
     return onSnapshot(
       doc(db, "settings", "eventTheme"),
@@ -281,17 +362,14 @@ export default function UserPage() {
         setEventAnimation(data.animation !== false);
         setEventParticles(data.particles === true);
 
-        // Keep local cache synced with Firebase to prevent flash
-        if (typeof window !== "undefined") {
-          localStorage.setItem("kido_theme_name", data.event || "none");
-          localStorage.setItem("kido_theme_enabled", data.enabled === true ? "true" : "false");
-        }
+        localStorage.setItem("kido_theme_name", data.event || "none");
+        localStorage.setItem("kido_theme_enabled", data.enabled === true ? "true" : "false");
       },
       error => console.error("Event theme:", error)
     );
   }, []);
 
-  // ===== LOAD ADMIN SUBCATEGORY ORDER =====
+  // Admin-saved category order
   useEffect(() => {
     return onSnapshot(
       doc(db, "settings", "subCategoryOrder"),
@@ -304,25 +382,13 @@ export default function UserPage() {
     );
   }, []);
 
-  const getDefaultSubCategories = (tab: string) => {
-    if (tab === "flower") {
-      return ["all", "wedding", "shimigilina", "birthday", "anniversery", "graduation"];
-    }
-
-    if (tab === "decoration") {
-      return ["all", "birthday", "shimigilina", "nika", "wedding", "babtaizm", "graduation"];
-    }
-
-    return ["all", "men", "women", "children", "father", "mother", "new born"];
-  };
-
   const getSubCategoriesForTab = (tab: string) => {
-    const normal = getDefaultSubCategories(tab);
+    const normal = DEFAULT_SUBCATEGORIES[tab] || ["all"];
     const temporary = tempSubs
-      .filter(x => x.type === tab)
-      .map(x => x.id);
+      .filter(item => item.type === tab)
+      .map(item => item.id);
 
-    const available = [...normal, ...temporary];
+    const available = [...new Set([...normal, ...temporary])];
     const saved = subCategoryOrder[tab] || [];
 
     return [
@@ -331,15 +397,21 @@ export default function UserPage() {
     ];
   };
 
+  const getSubName = (sub: string) => {
+    const temporary = tempSubs.find(item => item.id === sub);
+
+    if (temporary) {
+      return temporary.name?.[lang] || temporary.name?.en || sub;
+    }
+
+    const tabTranslations = t.subs as Record<string, Record<string, string>>;
+    return tabTranslations[activeTab]?.[sub] || (sub === "all" ? t.all : sub);
+  };
+
   const sortProductList = (items: Product[]) => {
     return [...items].sort((a, b) => {
-      if (sortOption === "priceLow") {
-        return Number(a.price) - Number(b.price);
-      }
-
-      if (sortOption === "priceHigh") {
-        return Number(b.price) - Number(a.price);
-      }
+      if (sortOption === "priceLow") return Number(a.price) - Number(b.price);
+      if (sortOption === "priceHigh") return Number(b.price) - Number(a.price);
 
       const aTime = a.createdAt?.toMillis?.() ?? 0;
       const bTime = b.createdAt?.toMillis?.() ?? 0;
@@ -348,554 +420,669 @@ export default function UserPage() {
     });
   };
 
-  const getSubCategories = () => getSubCategoriesForTab(activeTab);
+  const subCategories = useMemo(
+    () => getSubCategoriesForTab(activeTab),
+    [activeTab, tempSubs, subCategoryOrder]
+  );
 
-  const getSubName = (sub: string) => {
-    const temp = tempSubs.find(x => x.id === sub);
-
-    if (temp) {
-      return temp.name?.[lang] || temp.name?.en || "Special";
-    }
-
-    return (translations[lang].subs as any)[activeTab][sub];
-  };
-
-  // Reset manual selection when the main tab changes
+  // Reset selected subcategory when the main category changes
   useEffect(() => {
     setUserManuallySelected(false);
+    setActiveSub("all");
   }, [activeTab]);
 
-  // Set the default subcategory to the FIRST item in the admin's sorted list
+  // If an admin disables a temporary category currently selected by the user,
+  // move back to All instead of leaving the page empty.
   useEffect(() => {
-    if (!userManuallySelected) {
-      const orderedSubs = getSubCategoriesForTab(activeTab);
-      if (orderedSubs.length > 0) {
-        if (orderedSubs[0] === "all" && orderedSubs.length > 1) {
-          setActiveSub(orderedSubs[1]);
-        } else {
-          setActiveSub(orderedSubs[0]);
-        }
-      }
+    if (activeSub !== "all" && !subCategories.includes(activeSub)) {
+      setActiveSub("all");
+      setUserManuallySelected(true);
     }
-  }, [activeTab, subCategoryOrder, tempSubs, userManuallySelected]);
+  }, [activeSub, subCategories]);
 
-  // ===== FILTERING LOGIC UPDATE =====
+  // Default to the first configured category, preserving the admin's ordering.
+  useEffect(() => {
+    if (userManuallySelected || subCategories.length === 0) return;
+
+    const first = subCategories[0] === "all" && subCategories.length > 1
+      ? subCategories[1]
+      : subCategories[0];
+
+    setActiveSub(first);
+  }, [activeTab, subCategories, userManuallySelected]);
+
+  // Live products
   useEffect(() => {
     setIsDataLoading(true);
-    const q = query(
+    setLoadError(false);
+
+    const productsQuery = query(
       collection(db, "products"),
       where("type", "==", activeTab)
     );
 
-    return onSnapshot(q, snapshot => {
-      let data = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        images: doc.data().images || (doc.data().imageUrl ? [doc.data().imageUrl] : [])
-      } as Product));
+    return onSnapshot(
+      productsQuery,
+      snapshot => {
+        let data = snapshot.docs.map(item => {
+          const raw = item.data();
 
-      // Remove duplicate products by Firestore document ID
-      data = Array.from(
-        new Map(data.map(item => [item.id, item])).values()
-      );
+          return {
+            id: item.id,
+            ...raw,
+            images: getProductImages(raw)
+          } as Product;
+        });
 
-      data = data.filter(p => p.visible !== false);
+        // Unique Firestore document IDs and visible products only.
+        data = Array.from(new Map(data.map(item => [item.id, item])).values());
+        data = data.filter(item => item.visible !== false);
 
-      // Determine which subcategories are currently allowed (Default Subs + Enabled Temp Subs)
-      const normalSubs = getDefaultSubCategories(activeTab);
-      const enabledTempSubs = tempSubs.filter(x => x.type === activeTab).map(x => x.id);
-      const allowedSubs = [...normalSubs, ...enabledTempSubs];
+        const normalSubs = DEFAULT_SUBCATEGORIES[activeTab] || ["all"];
+        const enabledTempSubs = tempSubs
+          .filter(item => item.type === activeTab)
+          .map(item => item.id);
 
-      if (activeSub !== "all") {
-        // If a specific sub is selected, show only that
-        data = data.filter(p => p.subCategory === activeSub);
-      } else {
-        // If "ALL" is selected, strip out packages that belong to a disabled temporary category
-        data = data.filter(p => allowedSubs.includes(p.subCategory));
+        const allowedSubs = [...normalSubs, ...enabledTempSubs];
+
+        if (activeSub !== "all") {
+          data = data.filter(item => item.subCategory === activeSub);
+        } else {
+          data = data.filter(item => allowedSubs.includes(item.subCategory));
+        }
+
+        setProducts(sortProductList(data));
+        setIsDataLoading(false);
+        setLoadError(false);
+      },
+      error => {
+        console.error("Products:", error);
+        setProducts([]);
+        setIsDataLoading(false);
+        setLoadError(true);
       }
+    );
+  }, [activeTab, activeSub, sortOption, tempSubs]);
 
-      setProducts(sortProductList(data));
-      setIsDataLoading(false);
-    });
-  }, [activeTab, activeSub, sortOption, tempSubs]); // tempSubs added to dependency so it updates instantly when disabled
+  const getProductTitle = (product: Product) => {
+    if (product.title?.trim()) return product.title.trim();
 
-  const handleOrder = (p: Product, index: number) => {
-    setLoadingId(p.id);
+    const category = tempSubs.find(item => item.id === product.subCategory);
+    const categoryName = category?.name?.[lang] || category?.name?.en || product.subCategory;
 
-    const analyticsRef = doc(db, "analytics", "overview");
+    const prefix = product.type === "flower"
+      ? "FLW"
+      : isDecoration(product.type)
+        ? "DEC"
+        : "PKG";
+
+    return `${prefix} · ${categoryName}`;
+  };
+
+  const handleOrder = (product: Product) => {
+    const phrase = (t.orderPhrases as Record<string, string>)[product.type] || t.orderPhrases.default;
+
+    const description =
+      product.description?.[lang] ||
+      product.description?.am ||
+      product.description?.en ||
+      "";
+
+    const imageUrl = product.images?.[0] || "";
+
+    const priceText = isDecoration(product.type)
+      ? ""
+      : `💰 Price: ${formatPrice(product.price)} ETB`;
+
+    const message = [
+      `ሰላም @${siteConfig.telegramUsername}፣`,
+      "",
+      phrase,
+      "",
+      `📦 *${getProductTitle(product)}*`,
+      priceText,
+      "",
+      "📝 *Description:*",
+      description,
+      "",
+      imageUrl ? `🖼️ *Product image:*\n${imageUrl}` : "",
+      "",
+      t.callToAction
+    ].filter((line, index, lines) => !(line === "" && lines[index - 1] === "")).join("\n");
+
+    // Open Telegram immediately from the user's click.
+    const telegramUrl = `https://t.me/${siteConfig.telegramUsername}?text=${encodeURIComponent(message)}`;
+    window.open(telegramUrl, "_blank", "noopener,noreferrer");
+
+    setLoadingId(product.id);
+
     setDoc(
-      analyticsRef,
+      doc(db, "analytics", "overview"),
       {
         totalOrdersClicked: increment(1),
-        [`packageClicks.${p.id}`]: increment(1)
+        [`packageClicks.${product.id}`]: increment(1)
       },
       { merge: true }
-    ).catch((err) => console.error("Error updating order metrics:", err));
+    ).catch(error => console.error("Order analytics:", error));
 
-    const titlePrefix = p.type === "flower" ? "FLW" : "PKG";
-    const temp = tempSubs.find((x) => x.id === p.subCategory);
-    const categoryName = temp?.name?.[lang] || p.subCategory;
-    const packageName = `${titlePrefix} ${index + 1} (${categoryName.toUpperCase()} - ${Number(
-      p.price
-    ).toLocaleString()} ETB)`;
+    window.setTimeout(() => setLoadingId(null), 1800);
+  };
 
-    const telegramUsername = siteConfig.telegramUsername;
+  // Lock page scrolling while product details are open.
+  useEffect(() => {
+    if (!selectedProduct) return;
 
-    const phrases = translations[lang].orderPhrases as Record<string, string>;
-    const phrase = phrases[p.type] || phrases.default;
-    const desc = p.description[lang] || p.description.am || p.description.en;
-    const message = `ሰላም @${telegramUsername}፣\n\n${phrase}\n\n*${packageName}*\n${desc}\n\n${translations[lang].callToAction}`;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    window.open(
-      `https://t.me/${telegramUsername}?text=${encodeURIComponent(message)}`,
-      "_blank"
-    );
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedProduct(null);
+    };
 
-    setTimeout(() => setLoadingId(null), 2000);
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [selectedProduct]);
+
+  const selectTab = (tab: string) => {
+    setActiveTab(tab);
+    setUserManuallySelected(false);
+    setSortOption("priceLow");
+  };
+
+  const selectSubcategory = (sub: string) => {
+    setActiveSub(sub);
+    setUserManuallySelected(true);
   };
 
   return (
     <div
       suppressHydrationWarning
-      className={`min-h-screen ${
-        eventEnabled && eventTheme !== "none"
-          ? `theme-${eventTheme}`
-          : ""
+      className={`kido-store min-h-screen ${isDarkMode ? "dark" : ""} ${
+        eventEnabled && eventTheme !== "none" ? `theme-${eventTheme}` : ""
       } theme-page flex flex-col`}
     >
-
       {eventEnabled && eventParticles && (
-        <div className="event-particles">
-          {[...Array(15)].map((_, i) => (
-            <span key={i}></span>
+        <div className="event-particles" aria-hidden="true">
+          {Array.from({ length: 15 }).map((_, index) => (
+            <span key={index} />
           ))}
         </div>
       )}
 
-      <header className="bg-[var(--brand-light)] border-b border-gray-200 shadow-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-10 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-3">
+      {/* HEADER */}
+      <header className="kido-header sticky top-0 z-40">
+        <div className="kido-header-inner">
+          <a href="#top" className="kido-brand" aria-label={siteConfig.name[lang]}>
             <img
               src={siteConfig.logoUrl}
-              alt={siteConfig.name.en}
-              className="h-14 sm:h-16 md:h-[70px] w-auto object-contain"
+              alt={siteConfig.name[lang]}
+              className="kido-logo"
             />
-            <div className="flex flex-col justify-center leading-none">
-              <span className="text-xl sm:text-2xl md:text-3xl font-black tracking-wide text-[var(--brand-green)]">
-                {siteConfig.name.en.split(" ")[0]}
-              </span>
-              <span className="text-[8px] sm:text-[10px] md:text-xs font-semibold tracking-[0.15em] text-gray-500 mt-1 uppercase">
-                {siteConfig.name.en.split(" ").slice(1).join(" ")}
-              </span>
+
+            <span className="kido-brand-copy">
+              <strong>{siteConfig.name[lang]}</strong>
+              <small>{siteConfig.tagline[lang]}</small>
+            </span>
+          </a>
+
+          <div className="kido-header-actions">
+            <button
+              type="button"
+              className="kido-icon-button"
+              onClick={toggleDarkMode}
+              aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDarkMode ? "Light mode" : "Dark mode"}
+            >
+              {isDarkMode ? "☀" : "☾"}
+            </button>
+
+            <div className="kido-language-switch" aria-label="Choose language">
+              {(["am", "en", "om"] as const).map(code => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  aria-pressed={lang === code}
+                  className={lang === code ? "active" : ""}
+                >
+                  {code === "am" ? "አማ" : code.toUpperCase()}
+                </button>
+              ))}
             </div>
           </div>
-
-          <div className="flex gap-1.5 bg-gray-100 p-1 rounded-full border">
-
-            {(["አማርኛ", "English", "Afaan Oromoo"] as const).map((l, index) => {
-              const code =
-                l === "አማርኛ"
-                  ? "am"
-                  : l === "English"
-                  ? "en"
-                  : "om";
-
-              return (
-                <button
-                  key={`${l}-${index}`}
-                  onClick={() => setLang(code)}
-                  className={`px-3 py-1 rounded-full font-bold text-xs ${
-                    lang === code
-                      ? "bg-[var(--event-primary)] text-white"
-                      : "text-gray-600"
-                  }`}
-                >
-                  {code === "am"
-                    ? "አማ"
-                    : code === "en"
-                    ? "EN"
-                    : "OM"}
-                </button>
-              );
-            })}
-
-          </div>
-
         </div>
       </header>
 
-      <main className="flex-grow p-4 md:p-6 lg:p-10 max-w-7xl mx-auto w-full">
+      <main id="top" className="kido-main">
+         {/* COMPACT HERO */}
+        <section
+          className="kido-hero"
+          style={{
+            backgroundImage: `
+              linear-gradient(
+                ${siteConfig.hero.overlay},
+                ${siteConfig.hero.overlay}
+              ),
+              url("${siteConfig.hero.backgroundImage}")
+            `,
+            backgroundPosition: siteConfig.hero.backgroundPosition,
+          }}
+        >
+          <div className="kido-hero-copy">
+            <span className="kido-hero-kicker">
+              <span className="kido-kicker-dot" />
+              {siteConfig.hero.kicker[lang]}
+            </span>
 
-        <div className="text-center mb-8">
+            <h1>{siteConfig.tagline[lang]}</h1>
 
-          <h1 className="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[var(--event-secondary)] to-[var(--event-primary)]">
-            {translations[lang].collectionTitle}
-          </h1>
+            <p>{siteConfig.hero.description[lang]}</p>
 
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
-
-          {(["surprise", "flower", "decoration"] as const).map((tab, index) => (
-
-            <button
-              key={`${tab}-${index}`}
-              onClick={() => setActiveTab(tab)}
-              className={`px-6 py-2.5 rounded-full font-bold border-2 text-sm md:text-base ${
-                activeTab === tab
-                  ? "bg-[var(--event-primary)] text-white border-[var(--event-primary)] shadow-lg"
-                  : "bg-[var(--brand-light)] text-[var(--event-primary)] border-[var(--event-primary)]"
-              }`}
+            <a
+              href={siteConfig.hero.buttonLink}
+              className="kido-hero-button"
             >
-              {translations[lang].tabs[
-                tab as keyof typeof translations.am.tabs
-              ]}
-            </button>
+              {siteConfig.hero.button[lang]}
+              <span aria-hidden="true">↘</span>
+            </a>
+          </div>
 
-          ))}
+          <div className="kido-hero-art" aria-hidden="true">
+            <div className="kido-hero-orbit kido-hero-orbit-one" />
+            <div className="kido-hero-orbit kido-hero-orbit-two" />
+            <div className="kido-hero-symbol">✿</div>
+            <span className="kido-hero-spark spark-one">✦</span>
+            <span className="kido-hero-spark spark-two">✧</span>
+            <span className="kido-hero-spark spark-three">✦</span>
+          </div>
+        </section>
 
-        </div>
+        {/* COLLECTION INTRO */}
+        <section id="collections" className="kido-collection-heading">
+          <span className="kido-section-eyebrow">
+            {lang === "am" ? "ልዩ ጊዜዎችን በውበት" : lang === "om" ? "Yeroo Addaa" : "MADE FOR YOUR MOMENTS"}
+          </span>
 
-        <div className="flex justify-center flex-wrap gap-2 mb-8">
+          <h2>{t.collectionTitle}</h2>
+          <p>{t.collectionSubtitle}</p>
+        </section>
 
-          {getSubCategories().map((sub, index) => (
-
+        {/* MAIN CATEGORY TABS */}
+        <section className="kido-category-tabs" aria-label="Product categories">
+          {(["surprise", "flower", "decoration"] as const).map(tab => (
             <button
-              key={`${sub}-${index}`}
-              onClick={() => {
-                setActiveSub(sub);
-                setUserManuallySelected(true); 
-              }}
-              className={`px-4 py-1.5 rounded-xl text-xs md:text-sm font-semibold ${
-                activeSub === sub
-                  ? "bg-[var(--text-dark)] text-white shadow-md"
-                  : "bg-[var(--brand-light)] text-gray-500"
-              }`}
+              key={tab}
+              type="button"
+              onClick={() => selectTab(tab)}
+              aria-pressed={activeTab === tab}
+              className={activeTab === tab ? "active" : ""}
             >
-              {getSubName(sub)}
+              <span className="kido-tab-icon" aria-hidden="true">
+                {tab === "surprise" ? "🎁" : tab === "flower" ? "🌷" : "✨"}
+              </span>
+              {t.tabs[tab]}
             </button>
-
           ))}
+        </section>
 
-        </div>
+        {/* SUBCATEGORY FILTERS */}
+        <section className="kido-subcategory-area" aria-label="Filter by subcategory">
+          <div className="kido-subcategory-list">
+            {subCategories.map(sub => (
+              <button
+                key={sub}
+                type="button"
+                onClick={() => selectSubcategory(sub)}
+                aria-pressed={activeSub === sub}
+                className={activeSub === sub ? "active" : ""}
+              >
+                {sub === "all" ? t.all : getSubName(sub)}
+              </button>
+            ))}
+          </div>
+        </section>
 
-        {/* Sorting Menu */}
-        <div className="flex justify-end items-center mb-6 px-1">
-          <div className="flex items-center gap-2 bg-white border border-gray-200 px-3 py-2 rounded-xl shadow-sm">
-            <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path>
-            </svg>
+        {/* SORT BAR */}
+        <div className="kido-results-toolbar">
+          <p>
+            {isDataLoading
+              ? t.loading
+              : `${products.length} ${t.items}`}
+          </p>
+
+          <label className="kido-sort">
+            <span aria-hidden="true">☷</span>
+            <span>{t.sort}</span>
             <select
               value={sortOption}
-              onChange={(e) => {
-                setSortOption(e.target.value);
-                setProducts((prev) => sortProductList(prev));
-              }}
-              className="bg-transparent text-xs font-bold text-gray-700 outline-none cursor-pointer"
-              title="Sort packages"
+              onChange={event => setSortOption(event.target.value)}
+              aria-label={t.sort}
             >
-              <option value="priceLow">⬆️ Low to high price</option>
-              <option value="priceHigh">⬇️ High to low price</option>
+              <option value="priceLow">{t.lowHigh}</option>
+              <option value="priceHigh">{t.highLow}</option>
+              <option value="newest">{t.newest}</option>
+              <option value="oldest">{t.oldest}</option>
             </select>
-          </div>
+          </label>
         </div>
 
-        {/* Product Grid */}
+        {/* PRODUCTS */}
         {isDataLoading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <div key={n} className="bg-gray-100 rounded-2xl md:rounded-3xl p-4 aspect-[3/4] animate-pulse flex flex-col justify-between">
-                <div className="w-full aspect-square bg-gray-200 rounded-xl mb-3"></div>
-                <div className="space-y-2">
-                  <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                  <div className="h-3 bg-gray-200 rounded w-full"></div>
-                </div>
+          <div className="kido-product-grid">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div className="kido-product-skeleton" key={index}>
+                <div className="kido-skeleton-image" />
+                <div className="kido-skeleton-line short" />
+                <div className="kido-skeleton-line" />
+                <div className="kido-skeleton-button" />
               </div>
             ))}
           </div>
+        ) : loadError ? (
+          <div className="kido-empty-state">
+            <span>⚠</span>
+            <h3>
+              {lang === "am" ? "ዕቃዎችን መጫን አልተቻለም" : lang === "om" ? "Wantoota fe'uun hin danda'amne" : "Unable to load products"}
+            </h3>
+            <p>
+              {lang === "am" ? "እባክዎ የኢንተርኔት ግንኙነትዎን ያረጋግጡ።" : lang === "om" ? "Maaloo interneetii keessan ilaalaa." : "Please check your internet connection and try again."}
+            </p>
+          </div>
         ) : products.length === 0 ? (
-          <div className="text-center py-16 text-gray-400 font-medium">
-            No items found in this category.
+          <div className="kido-empty-state">
+            <span>✧</span>
+            <h3>{t.emptyTitle}</h3>
+            <p>{t.emptyText}</p>
+            {activeSub !== "all" && (
+              <button type="button" onClick={() => selectSubcategory("all")}>
+                {t.all}
+              </button>
+            )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-
-            {products.map((p, index) => {
-
-              const title = p.type === "flower" ? "FLW" : "PKG";
+          <div className="kido-product-grid">
+            {products.map(product => {
+              const image = product.images?.[0] || "";
+              const description =
+                product.description?.[lang] ||
+                product.description?.am ||
+                product.description?.en ||
+                "";
 
               return (
-
-                <div
-                  key={`${p.id}-${index}`}
-                  className={`theme-card bg-[var(--brand-light)] rounded-2xl md:rounded-3xl p-2 sm:p-3 md:p-4 shadow-sm border border-gray-100 flex flex-col h-full min-w-0 hover:shadow-md transition-shadow ${
-                    eventAnimation ? "theme-animate" : ""
-                  }`}
+                <article
+                  key={product.id}
+                  className={`kido-product-card ${eventAnimation ? "theme-animate" : ""}`}
                 >
-
-                  <div
-                    onClick={() => setSelectedProduct(p)}
-                    className="w-full aspect-square overflow-hidden rounded-xl md:rounded-2xl cursor-pointer group relative"
+                  <button
+                    type="button"
+                    className="kido-product-image-wrap"
+                    onClick={() => setSelectedProduct(product)}
+                    aria-label={`${t.viewDetails}: ${getProductTitle(product)}`}
                   >
-                    <img
-                      src={p.images[0]}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      alt={`${title} ${index + 1}`}
-                    />
-                    
-                    {/* Floating Label (PKG / FLW) */}
-                    <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-md z-10">
-                      <span className="text-[10px] sm:text-xs text-white font-bold uppercase tracking-wider">
-                        {title} {index + 1}
+                    {image ? (
+                      <img
+                        src={image}
+                        alt={getProductTitle(product)}
+                        loading="lazy"
+                        className="kido-product-image"
+                      />
+                    ) : (
+                      <span className="kido-image-placeholder">✿</span>
+                    )}
+
+                    <span className="kido-product-tag">
+                      {product.type === "flower"
+                        ? "FLOWERS"
+                        : isDecoration(product.type)
+                          ? "DECOR"
+                          : "GIFT"}
+                    </span>
+
+                    {product.images.length > 1 && (
+                      <span className="kido-photo-count">
+                        ▧ {product.images.length} {t.photos}
                       </span>
-                    </div>
-                  </div>
+                    )}
 
-                  <div className="flex flex-col flex-1 pt-3 px-1">
-                    <div>
-                      {/* Price */}
-                      <div className="mb-1.5">
-                        <span className="text-base sm:text-lg md:text-xl font-black text-[var(--event-primary)] block">
-                          {Number(p.price).toLocaleString()} ETB
-                        </span>
-                      </div>
+                    <span className="kido-image-view">
+                      {t.viewDetails} ↗
+                    </span>
+                  </button>
 
-                      <p 
-                        onClick={() => setSelectedProduct(p)}
-                        className="text-[11px] sm:text-xs md:text-sm text-gray-600 leading-relaxed line-clamp-3 min-h-[50px] cursor-pointer hover:text-gray-900 transition-colors"
-                        title="Click to read full description"
-                      >
-                        {p.description[lang]}
-                      </p>
+                  <div className="kido-product-info">
+                    <div className="kido-product-topline">
+                      <span className="kido-product-category">
+                        {getSubName(product.subCategory)}
+                      </span>
+
+                      {!isDecoration(product.type) && (
+                        <strong className="kido-product-price">
+                          {formatPrice(product.price)}
+                          <small> ETB</small>
+                        </strong>
+                      )}
                     </div>
 
                     <button
-                      onClick={() => handleOrder(p, index)}
-                      disabled={loadingId === p.id}
-                      className={`w-full mt-4 py-2 sm:py-2.5 md:py-3 text-[9px] sm:text-xs md:text-sm font-extrabold rounded-lg md:rounded-xl transition-all shadow-lg ${
-                        loadingId === p.id
-                          ? "bg-amber-500 text-white"
-                          : "bg-[var(--event-primary)] text-white hover:opacity-95"
-                      }`}
+                      type="button"
+                      onClick={() => setSelectedProduct(product)}
+                      className="kido-product-description"
+                      title={t.viewDetails}
                     >
-                      {loadingId === p.id
-                        ? translations[lang].orderSuccess
-                        : translations[lang].orderButton}
+                      {description || t.viewDetails}
                     </button>
 
+                    <button
+                      type="button"
+                      onClick={() => handleOrder(product)}
+                      disabled={loadingId === product.id}
+                      className="kido-order-button"
+                    >
+                      {loadingId === product.id ? t.orderSuccess : t.orderButton}
+                      <span aria-hidden="true">↗</span>
+                    </button>
                   </div>
-
-                </div>
+                </article>
               );
             })}
-
           </div>
         )}
-
       </main>
 
-      <footer className="bg-[var(--text-dark)] text-white mt-12 py-10 px-4 md:px-6 lg:px-10">
+      {/* FOOTER */}
+      <footer className="kido-footer">
+        <div className="kido-footer-inner">
+          <div className="kido-footer-brand">
+            <img src={siteConfig.logoUrl} alt={siteConfig.name[lang]} />
+            <h2>{siteConfig.name[lang]}</h2>
+            <p>{siteConfig.about[lang]}</p>
 
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-
-          <div className="text-center md:text-left">
-            <h3 className="text-lg font-bold text-[var(--brand-gold)] mb-2">
-              {translations[lang].brandName}
-            </h3>
-            <p className="text-xs md:text-sm text-gray-400 max-w-md mb-4">
-              {translations[lang].footerAbout}
-            </p>
-
-           {/* Social Icons */}
-            <div className="flex justify-center md:justify-start gap-4">
-              <a href={siteConfig.tiktokUrl} target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-                </svg>
-              </a>
-              <a href={siteConfig.instagramUrl} target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path fillRule="evenodd" clipRule="evenodd" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
-                </svg>
-              </a>
-              <a href={siteConfig.telegramChannel} target="_blank" className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[var(--brand-gold)] transition-colors">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.223-.548.223l.188-2.85 5.18-4.686c.223-.195-.054-.285-.346-.096l-6.405 4.026-2.76-.86c-.6-.188-.615-.6.128-.89l10.816-4.167c.5-.188.943.116.807.905z"/>
-                </svg>
-              </a>
-            </div>
-
-            {/* Contact & Location Links */}
-            <div className="text-xs md:text-sm text-gray-300 mt-5 space-y-2">
-              <p className="flex items-center justify-center md:justify-start gap-2">
-                <svg className="w-4 h-4 text-[var(--brand-gold)]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-                </svg>
-                {translations[lang].footerContact}: <a href={`tel:${siteConfig.phoneRaw}`} className="hover:text-white underline">{siteConfig.phoneDisplay}</a>
-              </p>
-              <a 
-                href={`https://www.google.com/maps/search/?api=1&query=${siteConfig.mapSearchQuery}`}
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="flex items-center justify-center md:justify-start gap-2 hover:text-[var(--brand-gold)] transition-colors"
-              >
-                <svg className="w-4 h-4 text-[var(--brand-gold)]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                </svg>
-                {translations[lang].location}
-              </a>
+            <div className="kido-social-links">
+              <a href={siteConfig.tiktokUrl} target="_blank" rel="noopener noreferrer" aria-label="TikTok">♪</a>
+              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>
+              <a href={siteConfig.telegramChannel} target="_blank" rel="noopener noreferrer" aria-label="Telegram">➤</a>
             </div>
           </div>
 
-          <div className="text-center md:text-right text-xs text-gray-400">
-            <p className="mb-3">
-              Developed by <a href="https://t.me/temesgenwalelign" target="_blank" className="text-[var(--brand-gold)] font-bold">Temesgen Walelgn</a> {" | "} <a href="tel:+251993370491">+251 993 370 491</a>
-            </p>
-            <p>© {new Date().getFullYear()} {translations[lang].brandName}. {translations[lang].footerRights}</p>
+          <div className="kido-footer-contact">
+            <h3>{t.footerContact}</h3>
+
+            <a href={`tel:${siteConfig.phoneRaw}`}>
+              <span>☎</span>
+              {siteConfig.phoneDisplay}
+            </a>
+
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${siteConfig.mapSearchQuery}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>⌖</span>
+              {siteConfig.locationName[lang]}
+            </a>
           </div>
 
+          <div className="kido-footer-bottom">
+            <p>
+              Developed by{" "}
+              <a href="https://t.me/temesgenwalelign" target="_blank" rel="noopener noreferrer">
+                Temesgen Walelgn
+              </a>
+              {" · "}
+              <a href="tel:+251993370491">+251 993 370 491</a>
+            </p>
+
+            <p>
+              © {new Date().getFullYear()} {siteConfig.name[lang]}. {t.footerRights}
+            </p>
+          </div>
         </div>
-
       </footer>
 
-      {/* PROFESSIONAL GALLERY POP-UP */}
+      {/* PRODUCT GALLERY MODAL */}
       {selectedProduct && (
-
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 md:p-6"
+          className="kido-modal-backdrop"
+          role="presentation"
           onClick={() => setSelectedProduct(null)}
         >
-
           <div
-            className="relative w-full max-w-5xl bg-[var(--brand-light)] rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]"
-            onClick={e => e.stopPropagation()}
+            className="kido-product-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={getProductTitle(selectedProduct)}
+            onClick={event => event.stopPropagation()}
           >
+            <button
+              type="button"
+              className="kido-modal-close"
+              onClick={() => setSelectedProduct(null)}
+              aria-label="Close"
+            >
+              ×
+            </button>
 
-            <GalleryView 
-              product={selectedProduct} 
-              lang={lang} 
-              onClose={() => setSelectedProduct(null)}
-              onOrder={() => handleOrder(selectedProduct, products.findIndex(p => p.id === selectedProduct.id))}
-              orderText={translations[lang].orderButton}
-              successText={translations[lang].orderSuccess}
+            <GalleryView
+              product={selectedProduct}
+              lang={lang}
+              title={getProductTitle(selectedProduct)}
+              categoryName={getSubName(selectedProduct.subCategory)}
+              translations={t}
+              onOrder={() => handleOrder(selectedProduct)}
               isOrdering={loadingId === selectedProduct.id}
             />
-
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 }
 
-// PROFESSIONAL GALLERY VIEW COMPONENT
-function GalleryView({ 
-  product, 
-  lang, 
-  onClose, 
-  onOrder, 
-  orderText, 
-  successText, 
-  isOrdering 
-}: { 
-  product: Product; 
-  lang: "am" | "en" | "om"; 
-  onClose: () => void; 
-  onOrder: () => void; 
-  orderText: string; 
-  successText: string; 
+function GalleryView({
+  product,
+  lang,
+  title,
+  categoryName,
+  translations: t,
+  onOrder,
+  isOrdering
+}: {
+  product: Product;
+  lang: Language;
+  title: string;
+  categoryName: string;
+  translations: any;
+  onOrder: () => void;
   isOrdering: boolean;
 }) {
-  const [main, setMain] = useState(product.images[0]);
+  const images = product.images || [];
+  const [main, setMain] = useState(images[0] || "");
 
-  // If product changes, reset main image
   useEffect(() => {
-    setMain(product.images[0]);
-  }, [product]);
+    setMain(images[0] || "");
+  }, [product.id, images]);
 
-  const titlePrefix = product.type === "flower" ? "Flower Setup" : "Surprise Package";
+  const description =
+    product.description?.[lang] ||
+    product.description?.am ||
+    product.description?.en ||
+    "";
 
   return (
-    <>
-      {/* Close Button */}
-      <button
-        onClick={onClose}
-        className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full font-bold transition-colors z-10"
-      >
-        ✕
-      </button>
+    <div className="kido-gallery-layout">
+      <div className="kido-gallery-visual">
+        <div className="kido-gallery-main-image">
+          {main ? (
+            <img src={main} alt={title} />
+          ) : (
+            <div className="kido-gallery-no-image">
+              <span>✿</span>
+              <p>{t.noImage}</p>
+            </div>
+          )}
 
-      {/* LEFT SIDE: Image Gallery */}
-      <div className="w-full md:w-1/2 flex flex-col bg-gray-50 border-b md:border-b-0 md:border-r border-gray-100">
-        
-        {/* Main Image */}
-        <div className="w-full h-[40vh] md:h-[60vh] relative flex items-center justify-center p-4 md:p-8">
-          <img
-            src={main}
-            className="w-full h-full object-contain drop-shadow-md"
-            alt="Product view"
-          />
+          {images.length > 1 && (
+            <span className="kido-gallery-counter">
+              {Math.max(0, images.indexOf(main)) + 1} / {images.length}
+            </span>
+          )}
         </div>
 
-        {/* Thumbnails (Shows only if multiple images exist) */}
-        {product.images.length > 1 && (
-          <div className="flex gap-3 justify-center overflow-x-auto p-4 bg-white/50 backdrop-blur-sm border-t border-gray-100">
-            {product.images.map((img, i) => (
+        {images.length > 1 && (
+          <div className="kido-gallery-thumbnails">
+            {images.map((image, index) => (
               <button
-                key={`${img}-${i}`}
-                onClick={() => setMain(img)}
-                className={`w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
-                  main === img
-                    ? "border-[var(--event-primary)] scale-105 shadow-md"
-                    : "border-transparent opacity-60 hover:opacity-100 hover:scale-105"
-                }`}
+                key={`${image}-${index}`}
+                type="button"
+                onClick={() => setMain(image)}
+                aria-label={`Show image ${index + 1}`}
+                aria-pressed={main === image}
+                className={main === image ? "active" : ""}
               >
-                <img src={img} className="w-full h-full object-cover" alt={`Thumbnail ${i + 1}`} />
+                <img src={image} alt={`${title} ${index + 1}`} />
               </button>
             ))}
           </div>
         )}
-
       </div>
 
-      {/* RIGHT SIDE: Details & Order Button */}
-      <div className="w-full md:w-1/2 flex flex-col p-6 md:p-8 lg:p-10 max-h-[50vh] md:max-h-none overflow-y-auto">
-        
-        <div className="mb-6 pr-8">
-          <span className="inline-block px-3 py-1 bg-gray-100 text-[10px] md:text-xs font-black text-gray-500 uppercase tracking-widest rounded-md mb-3">
-            {titlePrefix}
-          </span>
-          <h2 className="text-3xl md:text-4xl font-black text-[var(--event-primary)] tracking-tight">
-            {Number(product.price).toLocaleString()} ETB
-          </h2>
+      <div className="kido-gallery-details">
+        <div>
+          <span className="kido-gallery-eyebrow">{categoryName}</span>
+          <h2>{title}</h2>
         </div>
 
-        <div className="flex-1 mb-8">
-          <h3 className="text-sm font-bold text-gray-900 mb-2">Package Includes:</h3>
-          <p className="text-sm md:text-base text-gray-600 leading-relaxed whitespace-pre-wrap">
-            {product.description[lang] || product.description.en || product.description.am}
-          </p>
+        {!isDecoration(product.type) && (
+          <div className="kido-gallery-price">
+            <span>{t.packagePrice}</span>
+            <strong>{formatPrice(product.price)} <small>ETB</small></strong>
+          </div>
+        )}
+
+        <div className="kido-gallery-description">
+          <h3>{t.included}</h3>
+          <p>{description || t.viewDetails}</p>
         </div>
 
-        {/* Order Action Button */}
-        <div className="mt-auto pt-6 border-t border-gray-100">
+        <div className="kido-gallery-order">
           <button
+            type="button"
             onClick={onOrder}
             disabled={isOrdering}
-            className={`w-full py-3.5 md:py-4 text-sm md:text-base font-extrabold rounded-xl shadow-lg hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 ${
-              isOrdering
-                ? "bg-amber-500 text-white"
-                : "bg-[var(--event-primary)] text-white hover:opacity-95"
-            }`}
+            className="kido-order-button"
           >
-            {isOrdering ? successText : orderText}
+            {isOrdering ? t.orderSuccess : t.orderButton}
+            <span aria-hidden="true">↗</span>
           </button>
-        </div>
 
+          <p>{t.orderHint}</p>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
