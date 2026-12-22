@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { db } from "@/lib/firebase";
 import {
@@ -45,6 +46,9 @@ const translations = {
     orderButton: "አሁኑኑ ይዘዙ",
     orderSuccess: "ትዕዛዝ ተልኳል!",
     footerContact: "እኛን ለማግኘት",
+    footerAbout: "ስለ እኛ",
+    footerPrivacy: "የግላዊነት ፖሊሲ",
+    footerHome: "መነሻ",
     footerRights: "መብቱ በህግ የተጠበቀ ነው።",
     all: "ሁሉም",
     sort: "ደርድር",
@@ -111,6 +115,9 @@ const translations = {
     orderButton: "Order Now",
     orderSuccess: "Opening Telegram...",
     footerContact: "Contact Us",
+    footerAbout: "About Us",
+    footerPrivacy: "Privacy Policy",
+    footerHome: "Home",
     footerRights: "All rights reserved.",
     all: "All",
     sort: "Sort",
@@ -177,6 +184,9 @@ const translations = {
     orderButton: "Ajajaa",
     orderSuccess: "Telegram banamaa jira...",
     footerContact: "Nu Quunnamaa",
+    footerAbout: "Waa'ee Keenya",
+    footerPrivacy: "Imaammata Dhuunfaa",
+    footerHome: "Mana",
     footerRights: "Mirgi hunduu eegamaadha.",
     all: "Hunda",
     sort: "Tartiibessi",
@@ -926,6 +936,17 @@ export default function UserPage() {
               {siteConfig.locationName[lang]}
             </a>
           </div>
+
+          {/* NEW: IMPORTANT WEBSITE LINKS */}
+          <nav className="kido-footer-navigation" aria-label="Website information">
+            <h3>
+              {lang === "am" ? "ጠቃሚ ሊንኮች" : lang === "om" ? "Geessitoota Barbaachisoo" : "Useful Links"}
+            </h3>
+
+            <Link href="/about">{t.footerAbout}</Link>
+            <Link href="/contact">{t.footerContact}</Link>
+            <Link href="/privacy-policy">{t.footerPrivacy}</Link>
+          </nav>
 
           <div className="kido-footer-bottom">
             <p>

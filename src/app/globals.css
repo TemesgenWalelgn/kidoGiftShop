@@ -1344,6 +1344,7 @@ img {
 }
 
 
+
 /* =========================================================
    17. FOOTER
    ========================================================= */
@@ -1352,7 +1353,6 @@ img {
     position: relative;
     z-index: 2;
     margin-top: auto;
-
     color: white;
     background: #172c20;
 }
@@ -1363,9 +1363,11 @@ img {
     padding: 50px 28px 22px;
 
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: 1.5fr 0.8fr 1fr;
     gap: 40px;
 }
+
+/* BRAND */
 
 .kido-footer-brand img {
     width: 54px;
@@ -1390,6 +1392,8 @@ img {
     font-size: 12px;
     line-height: 1.8;
 }
+
+/* SOCIAL LINKS */
 
 .kido-social-links {
     display: flex;
@@ -1418,6 +1422,8 @@ img {
     transform: translateY(-3px);
 }
 
+/* CONTACT */
+
 .kido-footer-contact h3 {
     margin: 5px 0 20px;
     font-size: 14px;
@@ -1439,11 +1445,14 @@ img {
 }
 
 .kido-footer-contact a span {
+    flex-shrink: 0;
     width: 33px;
     height: 33px;
     border-radius: 10px;
+
     display: grid;
     place-items: center;
+
     background: rgba(255, 255, 255, 0.09);
     color: #f6c66e;
     font-size: 17px;
@@ -1452,6 +1461,38 @@ img {
 .kido-footer-contact a:hover {
     color: white;
 }
+
+/* FOOTER NAVIGATION */
+
+.kido-footer-navigation {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.kido-footer-navigation h3 {
+    margin: 5px 0 7px;
+    font-size: 14px;
+    font-weight: 850;
+    color: white;
+}
+
+.kido-footer-navigation a {
+    width: fit-content;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.kido-footer-navigation a:hover {
+    color: var(--brand-gold);
+    transform: translateX(3px);
+}
+
+/* FOOTER BOTTOM */
 
 .kido-footer-bottom {
     grid-column: 1 / -1;
@@ -1481,6 +1522,43 @@ img {
 .kido-footer-bottom a:hover {
     text-decoration: underline;
 }
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .kido-footer-inner {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px 24px;
+        padding: 40px 22px 20px;
+    }
+
+    .kido-footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .kido-footer-bottom {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .kido-footer-inner {
+        grid-template-columns: 1fr;
+        gap: 27px;
+        padding: 35px 20px 20px;
+    }
+
+    .kido-footer-brand,
+    .kido-footer-bottom {
+        grid-column: 1;
+    }
+
+    .kido-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
 
 
 /* =========================================================
